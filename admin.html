@@ -1,0 +1,2609 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>桌遊店運營與活動媒合管理系統 - 管理員後台</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg-body: #f1f5f9;
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-bg: #fffbeb;
+      --radius: 12px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    /* ==================== 登入頁面 ==================== */
+    #login-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      padding: 20px;
+    }
+
+    .login-card {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 400px;
+      padding: 36px 32px;
+      border-radius: var(--radius);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .login-header h1 {
+      font-size: 1.35rem;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .login-header p {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+      transition: border-color 0.2s;
+    }
+
+    .form-control-sm {
+      padding: 6px 10px;
+      font-size: 0.84rem;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-success {
+      background-color: var(--success);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background-color: #059669;
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background-color: #dc2626;
+    }
+
+    .btn-warning {
+      background-color: var(--warning);
+      color: white;
+    }
+
+    .btn-warning:hover {
+      background-color: #d97706;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.82rem;
+    }
+
+    .btn-xs {
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    .login-hint {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ==================== 後台主架構 ==================== */
+    #admin-app {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .navbar {
+      background: #1e293b;
+      color: white;
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .navbar-brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .navbar-nav {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+    }
+
+    .main-container {
+      max-width: 1360px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 24px;
+      flex: 1;
+    }
+
+    /* ==================== 首頁：完全還原線框圖四格佈局 + 即時查詢互動 ==================== */
+    .dashboard-header {
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .dashboard-header h2 {
+      font-size: 1.45rem;
+      margin-bottom: 4px;
+    }
+
+    .dashboard-header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .wireframe-home-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .wireframe-home-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .wf-card {
+      background: var(--bg-card);
+      border: 2px solid #334155;
+      border-radius: 10px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      transition: all 0.2s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wf-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.14);
+    }
+
+    .wf-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .wf-card-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      cursor: pointer;
+    }
+
+    .wf-card-title:hover {
+      text-decoration: underline;
+    }
+
+    .wf-click-tip {
+      font-size: 0.8rem;
+      color: var(--primary);
+      font-weight: 600;
+      background: #eff6ff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid #bfdbfe;
+    }
+
+    .wf-click-tip:hover {
+      background: #dbeafe;
+    }
+
+    .wf-mini-body {
+      display: grid;
+      grid-template-columns: 155px 1fr;
+      gap: 14px;
+      font-size: 0.85rem;
+      flex: 1;
+    }
+
+    .wf-mini-left {
+      border: 1.5px solid #64748b;
+      border-radius: 6px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+
+    .wf-mini-left-title {
+      font-weight: 700;
+      text-align: center;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .wf-mini-list {
+      list-style: none;
+    }
+
+    .wf-mini-list li {
+      padding: 4px 6px;
+      color: #334155;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.15s;
+    }
+
+    .wf-mini-list li:hover {
+      background: #e0e7ff;
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+
+    .wf-mini-right {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wf-bullet {
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .wf-bullet::before {
+      content: "• ";
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .wf-inline-search {
+      display: flex;
+      gap: 6px;
+    }
+
+    .wf-query-result {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #334155;
+    }
+
+    .wf-mini-box-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wf-sub-box {
+      border: 1.5px solid #64748b;
+      border-radius: 6px;
+      padding: 8px;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+
+    .wf-sub-box:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .wf-placeholder-card {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      text-align: center;
+      min-height: 240px;
+    }
+
+    /* ==================== 模組詳細頁面共用樣式 ==================== */
+    .module-view {
+      display: none;
+    }
+
+    .module-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .module-title-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .status-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .kpi-label {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .badge-info { background: #eff6ff; color: var(--primary); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+
+    /* 左右分欄結構 */
+    .wireframe-split {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .wireframe-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-box h3 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #f1f5f9;
+      color: var(--text-main);
+    }
+
+    .item-list {
+      list-style: none;
+    }
+
+    .item-list li {
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 9px;
+      cursor: pointer;
+      transition: background 0.15s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+    }
+
+    .item-list li:hover, .item-list li.selected {
+      background: #eff6ff;
+      border-color: var(--primary);
+    }
+
+    .sub-section {
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .sub-section:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .sub-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .sub-section h4 {
+      font-size: 0.96rem;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sub-section h4::before {
+      content: "•";
+      color: var(--primary);
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .tag-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 6px 12px;
+      background: #f1f5f9;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .tag.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* ==================== 視覺化桌位與包廂地圖 + Hover Tooltip 操作 ==================== */
+    .legend-row {
+      display: flex;
+      gap: 14px;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .floor-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .table-node {
+      position: relative;
+      border-radius: 10px;
+      padding: 13px 10px;
+      text-align: center;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .table-node.occupied {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #991b1b;
+      cursor: pointer;
+    }
+
+    .table-node.occupied:hover {
+      background: #fecaca;
+    }
+
+    .table-node.available {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+      cursor: pointer;
+    }
+
+    .table-node.available:hover {
+      background: #bbf7d0;
+      transform: translateY(-1px);
+    }
+
+    .table-node.reserved {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+      cursor: pointer;
+    }
+
+    .table-node.reserved:hover {
+      background: #fde68a;
+    }
+
+    .table-node.vip {
+      grid-column: span 2;
+    }
+
+    .table-name {
+      font-weight: 800;
+      font-size: 0.94rem;
+      margin-bottom: 3px;
+    }
+
+    .table-state-text {
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .table-tooltip {
+      visibility: hidden;
+      opacity: 0;
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 265px;
+      background: #1e293b;
+      color: #f8fafc;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      z-index: 60;
+      transition: opacity 0.16s ease, visibility 0.16s ease;
+    }
+
+    .table-tooltip::before {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      left: 0;
+      width: 100%;
+      height: 10px;
+    }
+
+    .table-tooltip::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -6px;
+      border-width: 6px;
+      border-style: solid;
+      border-color: #1e293b transparent transparent transparent;
+    }
+
+    .table-node:hover .table-tooltip {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .tooltip-title {
+      font-weight: 700;
+      color: #93c5fd;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+
+    .tooltip-btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .tooltip-btn {
+      flex: 1;
+      padding: 6px 8px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .tooltip-btn-danger {
+      background: #ef4444;
+    }
+    .tooltip-btn-danger:hover {
+      background: #dc2626;
+    }
+
+    .tooltip-btn-primary {
+      background: #2563eb;
+    }
+    .tooltip-btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    /* 當日出租項目清單 */
+    .rental-list-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rental-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* ==================== Modal 彈窗共用樣式 ==================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. 管理員登入畫面 ==================== -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="login-header">
+        <h1>🎲 桌遊店運營與活動媒合系統</h1>
+        <p>管理員後台登入</p>
+      </div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="username">管理員帳號</label>
+          <input type="text" id="username" class="form-control" value="admin" placeholder="請輸入帳號" required />
+        </div>
+        <div class="form-group">
+          <label for="password">密碼</label>
+          <input type="password" id="password" class="form-control" value="1234" placeholder="請輸入密碼" required />
+        </div>
+        <button type="submit" class="btn btn-primary">登入後台</button>
+      </form>
+      <div class="login-hint">預設測試帳號：admin / 密碼：1234</div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. 管理員後台主系統 ==================== -->
+  <div id="admin-app">
+    <header class="navbar">
+      <div class="navbar-brand" onclick="switchView('home')">
+        🎲 桌遊店管理員後台
+      </div>
+      <nav class="navbar-nav">
+        <button class="nav-btn active" id="nav-home" onclick="switchView('home')">總覽首頁</button>
+        <button class="nav-btn" id="nav-members" onclick="switchView('members')">會員管理</button>
+        <button class="nav-btn" id="nav-matching" onclick="switchView('matching')">媒合 & 預約</button>
+        <button class="nav-btn" id="nav-inventory" onclick="switchView('inventory')">進銷存</button>
+        <button class="nav-btn" id="nav-inventory" onclick="switchView('imfo')">報表</button>
+        <button class="nav-btn" style="color:#fca5a5;" onclick="logout()">登出</button>
+      </nav>
+    </header>
+
+    <main class="main-container">
+      <!-- ==================== 首頁：完全還原線框圖四格佈局 + 即時查詢互動 ==================== -->
+      <section id="view-home">
+        <div class="dashboard-header">
+          <div>
+            <h2>管理員控制台首頁</h2>
+            <p>可直接在首頁框框進行即時查詢，或點擊右上角按鈕進入完整管理頁面</p>
+          </div>
+        </div>
+
+        <div class="wireframe-home-grid">
+
+          <!-- 右上格：會員管理（會員一覽含編號 + 查詢欄位 + 同框顯示資料與修正按鈕） -->
+          <div class="wf-card">
+            <div class="wf-card-top">
+              <span class="wf-card-title" onclick="switchView('members')">會員管理</span>
+              <button class="wf-click-tip" onclick="switchView('members')">進入完整頁面 →</button>
+            </div>
+            <div style="margin-bottom:10px; font-weight:700; color:#0f172a;">
+              • 當日新會員註冊：<span style="color:var(--primary);">3 人</span>
+            </div>
+            <div class="wf-mini-body">
+              <div class="wf-mini-left">
+                <div class="wf-mini-left-title">會員一覽</div>
+                <ul class="wf-mini-list" id="home-member-list">
+                  <!-- JS 動態生成：編號 + 姓名 -->
+                </ul>
+              </div>
+              <div class="wf-mini-right">
+                <div class="wf-bullet">會員資料查詢</div>
+                <div class="wf-inline-search">
+                  <input type="text" id="home-member-input" class="form-control form-control-sm" placeholder="輸入編號或姓名 (如 M001 / 王小明)" />
+                  <button class="btn btn-primary btn-xs" style="width:auto;" onclick="searchMemberOnHome()">查詢</button>
+                </div>
+                <!-- 查詢後於首頁同一框框顯示會員資料與修正按鈕 -->
+                <div id="home-member-result" class="wf-query-result">
+                  請點選左側會員或輸入編號／姓名查詢資料。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 左下格：媒合 & 預約（含首頁下拉選單即時查詢出借狀況） -->
+          <div class="wf-card">
+            <div class="wf-card-top">
+              <span class="wf-card-title" onclick="switchView('matching')">媒合 & 預約</span>
+              <button class="wf-click-tip" onclick="switchView('matching')">進入完整頁面 →</button>
+            </div>
+            <div style="display:flex; gap:20px; margin-bottom:10px; font-weight:700; color:#0f172a;">
+              <span>• 剩餘桌數：<span id="home-free-tables" style="color:var(--success);">4 桌</span></span>
+              <span>• 媒合數量：<span id="home-match-count" style="color:var(--primary);">2 團</span></span>
+            </div>
+            <div class="wf-mini-body">
+              <div class="wf-mini-box-stack">
+                <div class="wf-sub-box" onclick="switchView('matching')">
+                  <div style="font-weight:700; margin-bottom:3px;">當日場地排程</div>
+                  <div style="font-size:0.78rem; color:#475569;" id="home-schedule-summary">使用中 3 桌 / 已預約 1 桌</div>
+                </div>
+                <div class="wf-sub-box" onclick="switchView('matching')">
+                  <div style="font-weight:700; margin-bottom:3px;">當日出租項目</div>
+                  <div style="font-size:0.78rem; color:#475569;" id="home-rental-summary">店內 3 組 / 店外 2 組</div>
+                </div>
+              </div>
+              <div class="wf-mini-right">
+                <div class="wf-bullet">場地預約紀錄 & 媒合活動</div>
+                <div class="wf-bullet">桌遊出借狀況查詢</div>
+                <div class="wf-inline-search">
+                  <select id="home-rental-select" class="form-control form-control-sm" onchange="queryRentalOnHome()">
+                    <!-- JS 動態同步桌遊選單 -->
+                  </select>
+                  <button class="btn btn-primary btn-xs" style="width:auto;" onclick="queryRentalOnHome()">查詢</button>
+                </div>
+                <div id="home-rental-result" class="wf-query-result">
+                  請選擇桌遊查看目前出借與逾期概況。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右下格：進銷存（含首頁庫存即時查詢） -->
+          <div class="wf-card">
+            <div class="wf-card-top">
+              <span class="wf-card-title" onclick="switchView('inventory')">進銷存</span>
+              <button class="wf-click-tip" onclick="switchView('inventory')">進入完整頁面 →</button>
+            </div>
+            <div style="margin-bottom:10px; font-weight:700; color:var(--danger);">
+              • 低庫存提醒：<span id="home-low-stock-text">卡坦島、狼人殺豪華版</span>
+            </div>
+            <div class="wf-mini-body">
+              <div class="wf-mini-left">
+                <div class="wf-mini-left-title">桌遊一覽</div>
+                <ul class="wf-mini-list" id="home-inventory-list">
+                  <!-- JS 動態生成 -->
+                </ul>
+              </div>
+              <div class="wf-mini-right">
+                <div class="wf-bullet">庫存查詢</div>
+                <div class="wf-inline-search">
+                  <input type="text" id="home-inventory-input" class="form-control form-control-sm" placeholder="輸入桌遊名稱查詢..." />
+                  <button class="btn btn-primary btn-xs" style="width:auto;" onclick="queryInventoryOnHome()">查詢</button>
+                </div>
+                <div id="home-inventory-result" class="wf-query-result">
+                  點擊左側桌遊或輸入名稱查詢目前庫存量。
+                </div>
+                <div class="wf-bullet" style="cursor:pointer;" onclick="switchView('inventory')">進貨 & 售出 / 報廢登錄 →</div>
+              </div>
+            </div>
+          </div>
+          <!-- 左上格：其他組員負責區域 -->
+          <div class="wf-placeholder-card">
+            <div style="font-size:1.1rem; font-weight:700; margin-bottom:6px;">營運報表區（其他組員負責）</div>
+            <div style="font-size:0.85rem;">此區塊非本人負責範圍，保留四格對稱版面配置</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 詳細視圖 1：會員管理（修改資料、預約場次、借閱桌遊 + 消費紀錄） ==================== -->
+      <section id="view-members" class="module-view">
+        <div class="module-topbar">
+          <div class="module-title-group">
+            <button class="btn btn-outline btn-sm" onclick="switchView('home')">← 返回首頁</button>
+            <h2>會員詳細資料與修正管理</h2>
+          </div>
+        </div>
+
+        <div class="status-banner">
+          <div class="kpi-box">
+            <span class="kpi-label">• 當日新會員註冊：</span>
+            <span class="kpi-value">3 位</span>
+          </div>
+          <span style="color:var(--text-muted); font-size:0.88rem;">點選左側會員可檢視並修正基本資料、預約場次與借閱桌遊</span>
+        </div>
+
+        <div class="wireframe-split">
+          <!-- 左側：會員一覽（含會員編號） -->
+          <div class="panel-box">
+            <h3>會員一覽</h3>
+            <ul class="item-list" id="member-list-ul"></ul>
+          </div>
+
+          <!-- 右側：會員資料查詢 + 修正表單（同步更新預約媒合資料）+ 消費紀錄 -->
+          <div class="panel-box">
+            <div class="sub-section">
+              <h4>會員資料查詢</h4>
+              <div class="search-row">
+                <input type="text" id="member-search-input" class="form-control" placeholder="輸入會員編號或姓名 (例如: M001 / 王小明)..." />
+                <button class="btn btn-primary" style="width:auto;" onclick="searchMemberOnDetail()">查詢</button>
+              </div>
+            </div>
+
+            <!-- 會員詳細資料修正區 -->
+            <div class="sub-section" id="member-edit-section">
+              <div class="sub-section-header">
+                <h4>會員基本資料與場次／桌遊修正</h4>
+                <span class="badge badge-info" id="edit-member-id-badge">請選擇會員</span>
+              </div>
+              <form id="member-edit-form" onsubmit="saveMemberChanges(event)">
+                <input type="hidden" id="edit-member-id" />
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label>會員姓名</label>
+                    <input type="text" id="edit-member-name" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label>電話號碼</label>
+                    <input type="text" id="edit-member-phone" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label>目前預約場次（同步更新場地排程與預約紀錄）</label>
+                    <select id="edit-member-booking-select" class="form-control"></select>
+                  </div>
+                  <div class="form-group">
+                    <label>目前借閱桌遊（同步更新桌遊出借狀況）</label>
+                    <select id="edit-member-game-select" class="form-control"></select>
+                  </div>
+                </div>
+                <div style="text-align:right; margin-top:8px;">
+                  <button type="submit" class="btn btn-primary" style="width:auto;">儲存修正並同步至預約媒合</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- 會員消費紀錄（查詢／點選會員後顯示） -->
+            <div class="sub-section">
+              <h4>會員消費紀錄</h4>
+              <table>
+                <thead>
+                  <tr>
+                    <th>消費日期</th>
+                    <th>消費項目明細</th>
+                    <th>消費金額</th>
+                  </tr>
+                </thead>
+                <tbody id="member-spend-tbody">
+                  <tr><td colspan="3" style="text-align:center; color:var(--text-muted);">請先查詢或點選會員以檢視消費紀錄</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 詳細視圖 2：媒合 & 預約 ==================== -->
+      <section id="view-matching" class="module-view">
+        <div class="module-topbar">
+          <div class="module-title-group">
+            <button class="btn btn-outline btn-sm" onclick="switchView('home')">← 返回首頁</button>
+            <h2>媒合 & 預約</h2>
+          </div>
+        </div>
+
+        <div class="status-banner">
+          <div class="kpi-box">
+            <span class="kpi-label">• 剩餘桌數：</span>
+            <span class="kpi-value" id="matching-free-tables" style="color:var(--success);">4 / 8 桌</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">• 媒合數量：</span>
+            <span class="kpi-value" id="matching-total-groups">2 團</span>
+          </div>
+        </div>
+
+        <div class="wireframe-split">
+          <!-- 左側欄位：視覺化當日場地排程 + 當日出租項目 -->
+          <div class="panel-box">
+            <h3>當日場地排程 <span style="font-size:0.76rem; font-weight:500; color:var(--text-muted);">(點擊空閒桌入座 / Hover 查看操作)</span></h3>
+            <div class="legend-row">
+              <div class="legend-item"><span class="dot" style="background:#ef4444;"></span>使用中</div>
+              <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span>已預約</div>
+              <div class="legend-item"><span class="dot" style="background:#22c55e;"></span>空閒(可排程)</div>
+            </div>
+
+            <div class="floor-grid" id="floor-grid-container"></div>
+
+            <h3>當日出租項目 <span style="font-size:0.78rem; font-weight:500; color:var(--text-muted);">(店內/店外/總計/可出借)</span></h3>
+            <div class="rental-list-box" id="daily-rental-list"></div>
+          </div>
+
+          <!-- 右側功能與輸入欄位 -->
+          <div class="panel-box">
+            <!-- 1. 場地預約紀錄 -->
+            <div class="sub-section">
+              <h4>場地預約紀錄</h4>
+              <table>
+                <thead>
+                  <tr>
+                    <th>預約人 / 來源</th>
+                    <th>桌號 / 人數</th>
+                    <th>時段</th>
+                    <th>狀態</th>
+                  </tr>
+                </thead>
+                <tbody id="booking-records-tbody"></tbody>
+              </table>
+            </div>
+
+            <!-- 2. 媒合活動（日期時鐘選單、成團按鈕、成團後依舊可修改） -->
+            <div class="sub-section">
+              <div class="sub-section-header">
+                <h4>媒合活動</h4>
+                <button class="btn btn-primary btn-sm" style="width:auto;" onclick="openMatchModal()">+ 新增媒合活動</button>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>活動主題</th>
+                    <th>人數 (目前/上限)</th>
+                    <th>開團時間</th>
+                    <th>狀態 / 場地</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="match-events-tbody"></tbody>
+              </table>
+            </div>
+
+            <!-- 3. 桌遊出借狀況（下拉選單 + 歸還按鈕） -->
+            <div class="sub-section">
+              <h4>桌遊出借狀況</h4>
+              <div class="search-row">
+                <select id="rental-game-select" class="form-control" onchange="checkRentalStatus()"></select>
+                <button class="btn btn-primary" style="width:auto;" onclick="checkRentalStatus()">查詢</button>
+              </div>
+              <div id="rental-status-result"></div>
+            </div>
+
+            <!-- 4. 桌遊分類 -->
+            <div class="sub-section">
+              <h4>桌遊分類</h4>
+              <div class="tag-group" id="category-tags">
+                <span class="tag active" onclick="selectCategory(this, '全部')">全部</span>
+                <span class="tag" onclick="selectCategory(this, '派對陣營')">派對陣營</span>
+                <span class="tag" onclick="selectCategory(this, '策略經營')">策略經營</span>
+                <span class="tag" onclick="selectCategory(this, '家庭輕策')">家庭輕策</span>
+                <span class="tag" onclick="selectCategory(this, '劇本推理')">劇本推理</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 詳細視圖 3：進銷存 ==================== -->
+      <section id="view-inventory" class="module-view">
+        <div class="module-topbar">
+          <div class="module-title-group">
+            <button class="btn btn-outline btn-sm" onclick="switchView('home')">← 返回首頁</button>
+            <h2>進銷存</h2>
+          </div>
+        </div>
+
+        <div class="status-banner" style="border-left: 4px solid var(--danger);">
+          <div class="kpi-box">
+            <span class="kpi-label" style="color:var(--danger);">• 低庫存提醒：</span>
+            <span id="low-stock-alert-text" style="font-weight:700; color:var(--danger);">卡坦島 (剩 1 套)、狼人殺豪華版 (剩 2 套)</span>
+          </div>
+        </div>
+
+        <div class="wireframe-split">
+          <div class="panel-box">
+            <h3>桌遊一覽</h3>
+            <ul class="item-list" id="boardgame-list-ul"></ul>
+          </div>
+
+          <div class="panel-box">
+            <div class="sub-section">
+              <h4>庫存查詢</h4>
+              <div class="search-row">
+                <input type="text" id="inventory-search-input" class="form-control" placeholder="輸入桌遊名稱查詢庫存..." oninput="filterInventory()" />
+                <button class="btn btn-primary" style="width:auto;" onclick="filterInventory()">查詢</button>
+              </div>
+              <div id="inventory-search-result" style="font-size:0.9rem; color:var(--text-muted);">
+                即時篩選左側桌遊清單，或點擊左側項目檢視目前庫存。
+              </div>
+            </div>
+
+            <div class="sub-section">
+              <h4>進貨 & 售出 / 報廢登錄</h4>
+              <form id="stock-log-form" class="form-grid-4" onsubmit="handleStockTransaction(event)">
+                <div>
+                  <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">異動類型</label>
+                  <select id="tx-type" class="form-control">
+                    <option value="in">進貨 (+)</option>
+                    <option value="sell">售出 (-)</option>
+                    <option value="scrap">報廢 (-)</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">桌遊品項</label>
+                  <select id="tx-game-select" class="form-control"></select>
+                </div>
+                <div>
+                  <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">數量</label>
+                  <input type="number" id="tx-qty" class="form-control" min="1" value="1" required />
+                </div>
+                <div>
+                  <button type="submit" class="btn btn-primary">確認登錄</button>
+                </div>
+              </form>
+
+              <div style="margin-top:18px;">
+                <p style="font-size:0.85rem; font-weight:600; margin-bottom:8px; color:var(--text-muted);">近期異動紀錄：</p>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>時間</th>
+                      <th>異動類型</th>
+                      <th>桌遊名稱</th>
+                      <th>異動數量</th>
+                      <th>總庫存</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tx-history-tbody">
+                    <tr>
+                      <td>今日 13:10</td>
+                      <td><span class="badge badge-success">進貨</span></td>
+                      <td>璀璨寶石</td>
+                      <td>+5</td>
+                      <td><strong>8</strong></td>
+                    </tr>
+                    <tr>
+                      <td>昨日 20:45</td>
+                      <td><span class="badge badge-warning">售出</span></td>
+                      <td>卡坦島</td>
+                      <td>-1</td>
+                      <td><strong>1</strong></td>
+                    </tr>
+                    <tr>
+                      <td>昨日 18:20</td>
+                      <td><span class="badge badge-danger">報廢</span></td>
+                      <td>狼人殺豪華版</td>
+                      <td>-1</td>
+                      <td><strong>2</strong></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== Modal 1：媒合活動 新增/修改（含日期時鐘選單與成團按鈕） ==================== -->
+  <div class="modal-backdrop" id="match-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="match-modal-title" style="font-size:1.1rem;">新增媒合活動</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeMatchModal()">✕</button>
+      </div>
+      <form id="match-form" onsubmit="saveMatchEvent(event)">
+        <input type="hidden" id="match-edit-id" />
+        <div class="form-group">
+          <label>活動主題</label>
+          <input type="text" id="match-title-input" class="form-control" placeholder="例如：新手友善《阿瓦隆》心機局" required />
+        </div>
+        <div class="form-group">
+          <label>主揪 / 聯絡人</label>
+          <input type="text" id="match-host-input" class="form-control" placeholder="例如：王小明" required />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label>目前人數</label>
+            <input type="number" id="match-current-input" class="form-control" min="1" max="12" value="1" required />
+          </div>
+          <div class="form-group">
+            <label>人數上限</label>
+            <input type="number" id="match-max-input" class="form-control" min="2" max="12" value="6" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>開團時間（日期與時鐘選單）</label>
+          <input type="datetime-local" id="match-datetime-input" class="form-control" required />
+        </div>
+        <p style="font-size:0.8rem; color:var(--text-muted);">
+          ※ 當人數達到上限或點擊「立即成團」時，系統將自動預約場地並同步至場地預約紀錄（成團後仍可隨時修改）。
+        </p>
+        <div class="modal-actions" style="justify-content:space-between;">
+          <button type="button" id="match-form-group-btn" class="btn btn-success" onclick="forceFormGroup()">立即成團並預約場地</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="closeMatchModal()">取消</button>
+            <button type="submit" class="btn btn-primary" style="width:auto;">儲存</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 2：空閒座位手動排程（現場客人入座） ==================== -->
+  <div class="modal-backdrop" id="walkin-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="walkin-modal-title" style="font-size:1.1rem;">現場客人入座排程</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeWalkinModal()">✕</button>
+      </div>
+      <form id="walkin-form" onsubmit="saveWalkinSeat(event)">
+        <input type="hidden" id="walkin-table-id" />
+        <div class="form-group">
+          <label>客人姓名 / 稱呼</label>
+          <input type="text" id="walkin-customer-input" class="form-control" placeholder="例如：林先生 / 王小明" required />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label id="walkin-people-label">入座人數</label>
+            <input type="number" id="walkin-people-input" class="form-control" min="1" value="2" required />
+          </div>
+          <div class="form-group">
+            <label>入座時間</label>
+            <input type="text" id="walkin-time-input" class="form-control" value="14:00" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>選擇店內桌遊（選填，將同步計入店內出借）</label>
+          <select id="walkin-game-select" class="form-control"></select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeWalkinModal()">取消</button>
+          <button type="submit" class="btn btn-success">確認安排入座</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 3：修改預約座位 ==================== -->
+  <div class="modal-backdrop" id="edit-res-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="font-size:1.1rem;">修改預約座位與活動</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeEditResModal()">✕</button>
+      </div>
+      <form id="edit-res-form" onsubmit="saveEditedReservation(event)">
+        <input type="hidden" id="edit-res-old-table-id" />
+        <div class="form-group">
+          <label>預約人 / 活動名稱</label>
+          <input type="text" id="edit-res-customer" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>更換座位 / 包廂</label>
+          <select id="edit-res-table-select" class="form-control"></select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label>預約人數</label>
+            <input type="number" id="edit-res-people" class="form-control" min="1" max="12" required />
+          </div>
+          <div class="form-group">
+            <label>預約時段</label>
+            <input type="text" id="edit-res-timeslot" class="form-control" placeholder="例如：19:00 - 22:00" required />
+          </div>
+        </div>
+        <div class="modal-actions" style="justify-content:space-between;">
+          <button type="button" class="btn btn-danger" onclick="deleteReservationActivity()">刪除活動</button>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn btn-outline" onclick="closeEditResModal()">取消</button>
+            <button type="submit" class="btn btn-primary" style="width:auto;">儲存修改</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 模擬核心資料庫 ====================
+    let membersData = [
+      {
+        id: "M001", name: "王小明", phone: "0912-345-678", level: "VIP會員",
+        spends: [
+          { date: "2026-12-02", detail: "平日午場入場費 + 紅茶", amount: 220 },
+          { date: "2026-11-25", detail: "桌遊外帶租借 (璀璨寶石 3天)", amount: 150 }
+        ]
+      },
+      {
+        id: "M002", name: "林小美", phone: "0923-456-789", level: "一般會員",
+        spends: [
+          { date: "2026-12-02", detail: "新會員首日包桌訂金", amount: 300 }
+        ]
+      },
+      {
+        id: "M003", name: "陳大文", phone: "0934-567-890", level: "一般會員",
+        spends: [
+          { date: "2026-12-01", detail: "矮人礦坑外帶租借 2天", amount: 120 },
+          { date: "2026-11-18", detail: "晚場暢玩券", amount: 180 }
+        ]
+      },
+      {
+        id: "M004", name: "張雅婷", phone: "0955-666-777", level: "一般會員",
+        spends: [
+          { date: "2026-12-02", detail: "VIP 包廂 1 團體包場費", amount: 1200 }
+        ]
+      },
+      {
+        id: "M005", name: "李志豪", phone: "0988-111-222", level: "VIP會員",
+        spends: [
+          { date: "2026-11-30", detail: "阿瓦隆外帶租借 2天", amount: 100 },
+          { date: "2026-11-10", detail: "購買全新桌遊《璀璨寶石》", amount: 1150 }
+        ]
+      }
+    ];
+
+    // 桌遊總庫存
+    let inventoryData = [
+      { id: "BG01", name: "璀璨寶石", stock: 8, category: "家庭輕策" },
+      { id: "BG02", name: "卡坦島", stock: 1, category: "策略經營" },
+      { id: "BG03", name: "阿瓦隆", stock: 6, category: "派對陣營" },
+      { id: "BG04", name: "狼人殺豪華版", stock: 2, category: "派對陣營" },
+      { id: "BG05", name: "矮人礦坑", stock: 5, category: "派對陣營" }
+    ];
+
+    // 場地與包廂資料
+    let tablesData = [
+      {
+        id: "T_A1", name: "A1 桌", capacity: 6, isVip: false, status: "occupied",
+        customer: "陳先生", people: 5, checkInTime: "14:00", elapsed: "2 小時 15 分", gameName: "璀璨寶石"
+      },
+      {
+        id: "T_A2", name: "A2 桌", capacity: 8, isVip: false, status: "occupied",
+        customer: "王小明", people: 7, checkInTime: "15:30", elapsed: "0 小時 45 分", gameName: "阿瓦隆"
+      },
+      {
+        id: "T_B1", name: "B1 桌", capacity: 4, isVip: false, status: "available",
+        customer: "", people: 0, checkInTime: "", elapsed: "", gameName: ""
+      },
+      {
+        id: "T_B2", name: "B2 桌", capacity: 4, isVip: false, status: "reserved",
+        customer: "林小美", people: 4, checkInTime: "19:00 - 22:00", elapsed: "尚未入座", gameName: ""
+      },
+      {
+        id: "T_C1", name: "C1 桌", capacity: 4, isVip: false, status: "available",
+        customer: "", people: 0, checkInTime: "", elapsed: "", gameName: ""
+      },
+      {
+        id: "T_C2", name: "C2 桌", capacity: 6, isVip: false, status: "available",
+        customer: "", people: 0, checkInTime: "", elapsed: "", gameName: ""
+      },
+      {
+        id: "T_VIP1", name: "VIP 包廂 1", capacity: 10, isVip: true, status: "occupied",
+        customer: "張雅婷", people: 8, checkInTime: "13:00", elapsed: "3 小時 15 分", gameName: "狼人殺豪華版"
+      },
+      {
+        id: "T_VIP2", name: "VIP 包廂 2", capacity: 8, isVip: true, status: "available",
+        customer: "", people: 0, checkInTime: "", elapsed: "", gameName: ""
+      }
+    ];
+
+    // 桌遊出借紀錄
+    let rentalRecords = [
+      { id: "R01", gameName: "璀璨寶石", borrower: "陳先生", location: "店內", tableId: "T_A1", dueTime: "今日 18:00", isOverdue: false },
+      { id: "R02", gameName: "阿瓦隆", borrower: "王小明", location: "店內", tableId: "T_A2", dueTime: "今日 19:30", isOverdue: false },
+      { id: "R03", gameName: "阿瓦隆", borrower: "李志豪", location: "店外", tableId: null, dueTime: "昨日 21:00", isOverdue: true },
+      { id: "R04", gameName: "狼人殺豪華版", borrower: "張雅婷", location: "店內", tableId: "T_VIP1", dueTime: "今日 17:00", isOverdue: false },
+      { id: "R05", gameName: "矮人礦坑", borrower: "陳大文", location: "店外", tableId: null, dueTime: "明日 20:00", isOverdue: false }
+    ];
+
+    // 場地預約紀錄
+    let bookingRecords = [
+      { id: "B01", tableId: "T_A1", tableName: "A1 桌", customer: "陳先生", people: 5, timeSlot: "14:00 - 18:00", status: "使用中" },
+      { id: "B02", tableId: "T_A2", tableName: "A2 桌", customer: "王小明", people: 7, timeSlot: "15:30 - 19:30", status: "使用中" },
+      { id: "B03", tableId: "T_VIP1", tableName: "VIP 包廂 1", customer: "張雅婷", people: 8, timeSlot: "13:00 - 17:00", status: "使用中" },
+      { id: "B04", tableId: "T_B2", tableName: "B2 桌", customer: "林小美", people: 4, timeSlot: "19:00 - 22:00", status: "已預約" }
+    ];
+
+    // 媒合活動資料（datetime 使用 YYYY-MM-DDTHH:mm 格式）
+    let matchEvents = [
+      {
+        id: "M_EV1", title: "新手友善《阿瓦隆》心機局", host: "王小明",
+        current: 7, max: 8, datetime: "2026-12-02T18:30",
+        isFormed: false, assignedTableId: "", assignedTableName: ""
+      },
+      {
+        id: "M_EV2", title: "《農家樂》重度策略教學團", host: "陳大文",
+        current: 3, max: 4, datetime: "2026-12-02T19:30",
+        isFormed: false, assignedTableId: "", assignedTableName: ""
+      }
+    ];
+
+    let activeHomeMemberId = "M001";
+
+    // ==================== 登入 / 登出 ====================
+    document.getElementById("login-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const user = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value.trim();
+
+      if (user === "admin" && pass === "1234") {
+        document.getElementById("login-screen").style.display = "none";
+        document.getElementById("admin-app").style.display = "flex";
+        initApp();
+      } else {
+        alert("帳號或密碼錯誤（測試帳號：admin / 密碼：1234）");
+      }
+    });
+
+    function logout() {
+      document.getElementById("admin-app").style.display = "none";
+      document.getElementById("login-screen").style.display = "flex";
+    }
+
+    // ==================== 視圖切換 ====================
+    function switchView(viewName) {
+      document.getElementById("view-home").style.display = "none";
+      document.querySelectorAll(".module-view").forEach(el => el.style.display = "none");
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+
+      if (viewName === "home") {
+        document.getElementById("view-home").style.display = "block";
+        refreshHomeSummaries();
+      } else {
+        document.getElementById("view-" + viewName).style.display = "block";
+      }
+      const activeNav = document.getElementById("nav-" + viewName);
+      if (activeNav) activeNav.classList.add("active");
+    }
+
+    // ==================== 初始化資料 ====================
+    function initApp() {
+      renderAllMembers();
+      renderInventoryList();
+      renderMatchingModule();
+      refreshHomeSummaries();
+    }
+
+    function refreshHomeSummaries() {
+      renderHomeMemberList();
+      if (activeHomeMemberId) {
+        const m = membersData.find(x => x.id === activeHomeMemberId);
+        if (m) renderHomeMemberCard(m);
+      }
+
+      // 同步首頁媒合預約下拉選單與摘要
+      const homeRentalSel = document.getElementById("home-rental-select");
+      const prevVal = homeRentalSel.value;
+      homeRentalSel.innerHTML = `<option value="ALL">-- 選擇桌遊查詢出借 --</option>`;
+      inventoryData.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g.name;
+        opt.textContent = g.name;
+        homeRentalSel.appendChild(opt);
+      });
+      if (prevVal) homeRentalSel.value = prevVal;
+      queryRentalOnHome();
+
+      const occupiedCount = tablesData.filter(t => t.status === "occupied").length;
+      const reservedCount = tablesData.filter(t => t.status === "reserved").length;
+      document.getElementById("home-schedule-summary").textContent = `使用中 ${occupiedCount} 桌 / 已預約 ${reservedCount} 桌`;
+
+      const inCount = rentalRecords.filter(r => r.location === "店內").length;
+      const outCount = rentalRecords.filter(r => r.location === "店外").length;
+      document.getElementById("home-rental-summary").textContent = `店內 ${inCount} 組 / 店外 ${outCount} 組`;
+    }
+
+    // ==================== 1. 會員管理（首頁查詢 + 詳細頁面修正 + 連動） ====================
+    function getMemberCurrentBooking(memberName) {
+      const b = bookingRecords.find(rec => rec.customer.includes(memberName));
+      return b ? `${b.tableName} (${b.timeSlot} / ${b.status})` : "目前無預約場次";
+    }
+
+    function getMemberCurrentGames(memberName) {
+      const games = rentalRecords.filter(r => r.borrower === memberName).map(r => `${r.gameName}(${r.location})`);
+      return games.length > 0 ? games.join("、") : "目前無借閱桌遊";
+    }
+
+    // 首頁左側會員一覽（含會員編號）
+    function renderHomeMemberList() {
+      const ul = document.getElementById("home-member-list");
+      ul.innerHTML = "";
+      membersData.forEach(m => {
+        const li = document.createElement("li");
+        li.textContent = `${m.id} ${m.name}`;
+        li.onclick = () => {
+          document.getElementById("home-member-input").value = m.id;
+          renderHomeMemberCard(m);
+        };
+        ul.appendChild(li);
+      });
+    }
+
+    function searchMemberOnHome() {
+      const kw = document.getElementById("home-member-input").value.trim().toLowerCase();
+      const box = document.getElementById("home-member-result");
+      if (!kw) {
+        box.innerHTML = `<span style="color:var(--danger);">請輸入會員編號或姓名。</span>`;
+        return;
+      }
+      const found = membersData.find(m =>
+        m.id.toLowerCase().includes(kw) || m.name.toLowerCase().includes(kw) || m.phone.includes(kw)
+      );
+      if (found) {
+        renderHomeMemberCard(found);
+      } else {
+        box.innerHTML = `<span style="color:var(--danger);">查無符合「${kw}」的會員資料。</span>`;
+      }
+    }
+
+    // 在首頁同一個框框顯示會員資料 + 修正按鈕
+    function renderHomeMemberCard(m) {
+      activeHomeMemberId = m.id;
+      const bookingInfo = getMemberCurrentBooking(m.name);
+      const gameInfo = getMemberCurrentGames(m.name);
+      const box = document.getElementById("home-member-result");
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div>
+            <div><strong>姓名：</strong>${m.name} (${m.id})</div>
+            <div><strong>電話號碼：</strong>${m.phone}</div>
+            <div><strong>目前預約場次：</strong>${bookingInfo}</div>
+            <div><strong>目前借閱桌遊：</strong>${gameInfo}</div>
+          </div>
+          <button class="btn btn-warning btn-xs" onclick="goToEditMember('${m.id}')">修正</button>
+        </div>
+      `;
+    }
+
+    // 點選首頁「修正」按鈕 -> 進入詳細資料頁面並載入該會員資料
+    function goToEditMember(memberId) {
+      switchView("members");
+      loadMemberToDetailForm(memberId);
+    }
+
+    function renderAllMembers() {
+      renderHomeMemberList();
+      const ul = document.getElementById("member-list-ul");
+      ul.innerHTML = "";
+      membersData.forEach(m => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span><strong>${m.id}</strong> ${m.name}</span><span class="badge badge-info">${m.level}</span>`;
+        li.onclick = () => {
+          document.querySelectorAll("#member-list-ul li").forEach(item => item.classList.remove("selected"));
+          li.classList.add("selected");
+          loadMemberToDetailForm(m.id);
+        };
+        ul.appendChild(li);
+      });
+    }
+
+    function searchMemberOnDetail() {
+      const kw = document.getElementById("member-search-input").value.trim().toLowerCase();
+      if (!kw) return;
+      const found = membersData.find(m =>
+        m.id.toLowerCase().includes(kw) || m.name.toLowerCase().includes(kw) || m.phone.includes(kw)
+      );
+      if (found) {
+        loadMemberToDetailForm(found.id);
+      } else {
+        alert(`查無符合「${kw}」的會員資料。`);
+      }
+    }
+
+    function loadMemberToDetailForm(memberId) {
+      const m = membersData.find(x => x.id === memberId);
+      if (!m) return;
+
+      document.getElementById("edit-member-id").value = m.id;
+      document.getElementById("edit-member-id-badge").textContent = `${m.id} (${m.level})`;
+      document.getElementById("edit-member-name").value = m.name;
+      document.getElementById("edit-member-phone").value = m.phone;
+
+      // 填充預約場次選單（無預約 + 該會員現有預約 + 目前空閒場地）
+      const bookingSel = document.getElementById("edit-member-booking-select");
+      bookingSel.innerHTML = `<option value="NONE">-- 無預約場次 --</option>`;
+      const currentTable = tablesData.find(t => (t.status === "occupied" || t.status === "reserved") && t.customer.includes(m.name));
+
+      tablesData.forEach(t => {
+        if ((currentTable && t.id === currentTable.id) || t.status === "available") {
+          const opt = document.createElement("option");
+          opt.value = t.id;
+          opt.textContent = `${t.name} (${t.capacity}人桌)${currentTable && t.id === currentTable.id ? " [目前場次]" : " [可預約]"}`;
+          if (currentTable && t.id === currentTable.id) opt.selected = true;
+          bookingSel.appendChild(opt);
+        }
+      });
+
+      // 填充借閱桌遊選單（無借閱 + 該會員現有借閱 + 可借桌遊）
+      const gameSel = document.getElementById("edit-member-game-select");
+      gameSel.innerHTML = `<option value="NONE">-- 無借閱桌遊 --</option>`;
+      const currentRental = rentalRecords.find(r => r.borrower === m.name);
+
+      inventoryData.forEach(g => {
+        const rentedCount = rentalRecords.filter(r => r.gameName === g.name).length;
+        const avail = Math.max(0, g.stock - rentedCount);
+        const isCurrent = currentRental && currentRental.gameName === g.name;
+        if (isCurrent || avail > 0) {
+          const opt = document.createElement("option");
+          opt.value = g.name;
+          opt.textContent = `${g.name}${isCurrent ? " [目前借閱中]" : ` (可借 ${avail} 組)`}`;
+          if (isCurrent) opt.selected = true;
+          gameSel.appendChild(opt);
+        }
+      });
+
+      // 渲染該會員的消費紀錄
+      const spendTbody = document.getElementById("member-spend-tbody");
+      if (!m.spends || m.spends.length === 0) {
+        spendTbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--text-muted);">該會員尚無消費紀錄</td></tr>`;
+      } else {
+        spendTbody.innerHTML = m.spends.map(s => `
+          <tr>
+            <td>${s.date}</td>
+            <td>${s.detail}</td>
+            <td><strong>NT$ ${s.amount}</strong></td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    // 儲存會員詳細資料修正並雙向同步預約媒合資料
+    function saveMemberChanges(e) {
+      e.preventDefault();
+      const memberId = document.getElementById("edit-member-id").value;
+      const m = membersData.find(x => x.id === memberId);
+      if (!m) {
+        alert("請先選擇要修正的會員！");
+        return;
+      }
+
+      const oldName = m.name;
+      const newName = document.getElementById("edit-member-name").value.trim();
+      const newPhone = document.getElementById("edit-member-phone").value.trim();
+      const selectedTableId = document.getElementById("edit-member-booking-select").value;
+      const selectedGameName = document.getElementById("edit-member-game-select").value;
+
+      m.name = newName;
+      m.phone = newPhone;
+
+      // 1. 同步更新場地排程與場地預約紀錄
+      const prevTable = tablesData.find(t => (t.status === "occupied" || t.status === "reserved") && t.customer.includes(oldName));
+      if (prevTable && prevTable.id !== selectedTableId) {
+        prevTable.status = "available";
+        prevTable.customer = "";
+        prevTable.people = 0;
+        prevTable.checkInTime = "";
+        prevTable.elapsed = "";
+        prevTable.gameName = "";
+        bookingRecords = bookingRecords.filter(b => b.tableId !== prevTable.id);
+      }
+
+      if (selectedTableId !== "NONE") {
+        const targetTable = tablesData.find(t => t.id === selectedTableId);
+        if (targetTable) {
+          if (targetTable.status === "available") {
+            targetTable.status = "reserved";
+            targetTable.customer = newName;
+            targetTable.people = Math.min(4, targetTable.capacity);
+            targetTable.checkInTime = "19:00 - 22:00";
+            targetTable.elapsed = "尚未入座";
+            bookingRecords.unshift({
+              id: "B_" + Date.now(),
+              tableId: targetTable.id,
+              tableName: targetTable.name,
+              customer: newName,
+              people: targetTable.people,
+              timeSlot: targetTable.checkInTime,
+              status: "已預約"
+            });
+          } else {
+            targetTable.customer = targetTable.customer.replace(oldName, newName);
+            const rec = bookingRecords.find(b => b.tableId === targetTable.id);
+            if (rec) rec.customer = rec.customer.replace(oldName, newName);
+          }
+          if (selectedGameName !== "NONE" && targetTable.status === "occupied") {
+            targetTable.gameName = selectedGameName;
+          }
+        }
+      }
+
+      // 2. 同步更新桌遊出借狀況
+      rentalRecords = rentalRecords.filter(r => r.borrower !== oldName && r.borrower !== newName);
+      if (selectedGameName !== "NONE") {
+        const activeTable = tablesData.find(t => (t.status === "occupied" || t.status === "reserved") && t.customer.includes(newName));
+        rentalRecords.unshift({
+          id: "R_" + Date.now(),
+          gameName: selectedGameName,
+          borrower: newName,
+          location: activeTable ? "店內" : "店外",
+          tableId: activeTable ? activeTable.id : null,
+          dueTime: activeTable ? "今日打烊前" : "明日 20:00",
+          isOverdue: false
+        });
+      }
+
+      renderAllMembers();
+      renderMatchingModule();
+      refreshHomeSummaries();
+      loadMemberToDetailForm(memberId);
+      alert(`已成功更新會員【${newName}】資料，並同步更新預約與桌遊出借紀錄！`);
+    }
+
+    // ==================== 首頁即時查詢（媒合預約 & 進銷存） ====================
+    function queryRentalOnHome() {
+      const val = document.getElementById("home-rental-select").value;
+      const box = document.getElementById("home-rental-result");
+      if (!val || val === "ALL") {
+        const overdueCount = rentalRecords.filter(r => r.isOverdue).length;
+        box.innerHTML = `目前共有 <strong>${rentalRecords.length} 組</strong>桌遊出借中，其中 <strong style="color:var(--danger);">${overdueCount} 組逾期</strong>。`;
+        return;
+      }
+      const list = rentalRecords.filter(r => r.gameName === val);
+      const gameObj = inventoryData.find(g => g.name === val);
+      const avail = gameObj ? Math.max(0, gameObj.stock - list.length) : 0;
+      if (list.length === 0) {
+        box.innerHTML = `<strong>《${val}》</strong>目前無出借紀錄，可借數量：<strong>${avail} 組</strong>。`;
+      } else {
+        const detail = list.map(r => `${r.borrower}(${r.location}${r.isOverdue ? "・逾期" : ""})`).join("、");
+        box.innerHTML = `<strong>《${val}》</strong>出借 ${list.length} 組（可借 ${avail} 組）：${detail}`;
+      }
+    }
+
+    function queryInventoryOnHome() {
+      const kw = document.getElementById("home-inventory-input").value.trim();
+      const box = document.getElementById("home-inventory-result");
+      if (!kw) {
+        box.innerHTML = `<span style="color:var(--danger);">請輸入桌遊名稱查詢。</span>`;
+        return;
+      }
+      const found = inventoryData.find(g => g.name.includes(kw));
+      if (found) {
+        const warn = found.stock <= 2 ? `<span style="color:var(--danger); font-weight:700;">（低庫存警示）</span>` : `<span style="color:var(--success);">（庫存正常）</span>`;
+        box.innerHTML = `<strong>《${found.name}》</strong>目前總庫存：<strong>${found.stock} 套</strong> ${warn}`;
+      } else {
+        box.innerHTML = `<span style="color:var(--danger);">查無「${kw}」的庫存紀錄。</span>`;
+      }
+    }
+
+    // ==================== 2. 媒合 & 預約核心渲染與互動 ====================
+    function renderMatchingModule() {
+      renderFloorGrid();
+      renderDailyRentalList();
+      renderBookingRecords();
+      renderMatchEvents();
+      syncRentalSelect();
+      updateTopKpis();
+    }
+
+    function updateTopKpis() {
+      const freeCount = tablesData.filter(t => t.status === "available").length;
+      const totalCount = tablesData.length;
+      document.getElementById("matching-free-tables").textContent = `${freeCount} / ${totalCount} 桌`;
+      document.getElementById("home-free-tables").textContent = `${freeCount} 桌`;
+      document.getElementById("matching-total-groups").textContent = `${matchEvents.length} 團`;
+      document.getElementById("home-match-count").textContent = `${matchEvents.length} 團`;
+    }
+
+    function renderFloorGrid() {
+      const container = document.getElementById("floor-grid-container");
+      container.innerHTML = "";
+
+      tablesData.forEach(t => {
+        const div = document.createElement("div");
+        div.className = `table-node ${t.status} ${t.isVip ? "vip" : ""}`;
+
+        let stateLabel = "空閒（點擊安排現場入座）";
+        if (t.status === "occupied") stateLabel = "使用中（Hover 詳情 / 離席）";
+        if (t.status === "reserved") stateLabel = `${t.checkInTime} 已預約（Hover 修改）`;
+
+        if (t.status === "available") {
+          div.onclick = () => openWalkinModal(t.id);
+        }
+
+        let tooltipHtml = "";
+        if (t.status === "occupied") {
+          tooltipHtml = `
+            <div class="table-tooltip" onclick="event.stopPropagation()">
+              <div class="tooltip-title">${t.name} — 即時入座資訊</div>
+              <div><strong>預約人：</strong>${t.customer}</div>
+              <div><strong>人數：</strong>${t.people} 人</div>
+              <div><strong>入座時間：</strong>${t.checkInTime}</div>
+              <div><strong>累計入座時間：</strong>${t.elapsed}</div>
+              <div><strong>正在玩的桌遊：</strong>${t.gameName || "無借用桌遊"}</div>
+              <div class="tooltip-btn-row">
+                <button class="tooltip-btn tooltip-btn-danger" onclick="handleTableLeave('${t.id}')">確認離席（釋放場地與桌遊）</button>
+              </div>
+            </div>
+          `;
+        } else if (t.status === "reserved") {
+          tooltipHtml = `
+            <div class="table-tooltip" onclick="event.stopPropagation()">
+              <div class="tooltip-title">${t.name} — 預約資訊</div>
+              <div><strong>預約人：</strong>${t.customer}</div>
+              <div><strong>人數：</strong>${t.people} 人</div>
+              <div><strong>預約時段：</strong>${t.checkInTime}</div>
+              <div><strong>狀態：</strong>尚未入座</div>
+              <div class="tooltip-btn-row">
+                <button class="tooltip-btn tooltip-btn-primary" onclick="openEditResModal('${t.id}')">修改預約</button>
+                <button class="tooltip-btn tooltip-btn-danger" onclick="deleteReservationById('${t.id}')">刪除活動</button>
+              </div>
+            </div>
+          `;
+        }
+
+        div.innerHTML = `
+          <div class="table-name">${t.name} (${t.capacity}人)</div>
+          <div class="table-state-text">${stateLabel}</div>
+          ${tooltipHtml}
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // -------- 空閒座位手動排程（現場客人入座） --------
+    function openWalkinModal(tableId) {
+      const table = tablesData.find(t => t.id === tableId);
+      if (!table || table.status !== "available") return;
+
+      document.getElementById("walkin-table-id").value = table.id;
+      document.getElementById("walkin-modal-title").textContent = `現場客人入座 — ${table.name}（上限 ${table.capacity} 人）`;
+      document.getElementById("walkin-people-label").textContent = `入座人數（上限 ${table.capacity} 人）`;
+
+      const peopleInput = document.getElementById("walkin-people-input");
+      peopleInput.max = table.capacity;
+      peopleInput.value = Math.min(2, table.capacity);
+
+      const now = new Date();
+      document.getElementById("walkin-time-input").value =
+        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      document.getElementById("walkin-customer-input").value = "";
+
+      const gameSelect = document.getElementById("walkin-game-select");
+      gameSelect.innerHTML = `<option value="">-- 暫不借用桌遊 --</option>`;
+      inventoryData.forEach(g => {
+        const rented = rentalRecords.filter(r => r.gameName === g.name).length;
+        const avail = Math.max(0, g.stock - rented);
+        if (avail > 0) {
+          const opt = document.createElement("option");
+          opt.value = g.name;
+          opt.textContent = `${g.name}（可借 ${avail} 組）`;
+          gameSelect.appendChild(opt);
+        }
+      });
+
+      document.getElementById("walkin-modal").style.display = "flex";
+    }
+
+    function closeWalkinModal() {
+      document.getElementById("walkin-modal").style.display = "none";
+    }
+
+    function saveWalkinSeat(e) {
+      e.preventDefault();
+      const tableId = document.getElementById("walkin-table-id").value;
+      const customer = document.getElementById("walkin-customer-input").value.trim();
+      const people = parseInt(document.getElementById("walkin-people-input").value, 10);
+      const checkInTime = document.getElementById("walkin-time-input").value.trim();
+      const gameName = document.getElementById("walkin-game-select").value;
+
+      const table = tablesData.find(t => t.id === tableId);
+      if (!table) return;
+
+      if (people > table.capacity) {
+        alert(`超過 ${table.name} 的人數上限（${table.capacity} 人）！`);
+        return;
+      }
+
+      table.status = "occupied";
+      table.customer = customer;
+      table.people = people;
+      table.checkInTime = checkInTime;
+      table.elapsed = "0 小時 01 分（剛入座）";
+      table.gameName = gameName;
+
+      bookingRecords.unshift({
+        id: "B_" + Date.now(),
+        tableId: table.id,
+        tableName: table.name,
+        customer: `${customer} (現場入座)`,
+        people: people,
+        timeSlot: `${checkInTime} 起`,
+        status: "使用中"
+      });
+
+      if (gameName) {
+        rentalRecords.unshift({
+          id: "R_" + Date.now(),
+          gameName: gameName,
+          borrower: customer,
+          location: "店內",
+          tableId: table.id,
+          dueTime: "今日打烊前",
+          isOverdue: false
+        });
+      }
+
+      closeWalkinModal();
+      renderMatchingModule();
+    }
+
+    // -------- 預約座位修改 & 刪除活動 --------
+    function openEditResModal(tableId) {
+      const table = tablesData.find(t => t.id === tableId);
+      if (!table || table.status !== "reserved") return;
+
+      document.getElementById("edit-res-old-table-id").value = table.id;
+      document.getElementById("edit-res-customer").value = table.customer;
+      document.getElementById("edit-res-people").value = table.people;
+      document.getElementById("edit-res-timeslot").value = table.checkInTime;
+
+      const sel = document.getElementById("edit-res-table-select");
+      sel.innerHTML = "";
+      tablesData.forEach(t => {
+        if (t.id === table.id || t.status === "available") {
+          const opt = document.createElement("option");
+          opt.value = t.id;
+          opt.textContent = `${t.name}（上限 ${t.capacity} 人）${t.id === table.id ? " [目前座位]" : ""}`;
+          if (t.id === table.id) opt.selected = true;
+          sel.appendChild(opt);
+        }
+      });
+
+      document.getElementById("edit-res-modal").style.display = "flex";
+    }
+
+    function closeEditResModal() {
+      document.getElementById("edit-res-modal").style.display = "none";
+    }
+
+    function saveEditedReservation(e) {
+      e.preventDefault();
+      const oldTableId = document.getElementById("edit-res-old-table-id").value;
+      const newTableId = document.getElementById("edit-res-table-select").value;
+      const customer = document.getElementById("edit-res-customer").value.trim();
+      const people = parseInt(document.getElementById("edit-res-people").value, 10);
+      const timeSlot = document.getElementById("edit-res-timeslot").value.trim();
+
+      const oldTable = tablesData.find(t => t.id === oldTableId);
+      const newTable = tablesData.find(t => t.id === newTableId);
+      if (!oldTable || !newTable) return;
+
+      if (people > newTable.capacity) {
+        alert(`預約人數（${people}人）超過 ${newTable.name} 的上限（${newTable.capacity}人）！`);
+        return;
+      }
+
+      if (oldTableId !== newTableId) {
+        oldTable.status = "available";
+        oldTable.customer = "";
+        oldTable.people = 0;
+        oldTable.checkInTime = "";
+        oldTable.elapsed = "";
+      }
+
+      newTable.status = "reserved";
+      newTable.customer = customer;
+      newTable.people = people;
+      newTable.checkInTime = timeSlot;
+      newTable.elapsed = "尚未入座";
+
+      const rec = bookingRecords.find(b => b.tableId === oldTableId);
+      if (rec) {
+        rec.tableId = newTable.id;
+        rec.tableName = newTable.name;
+        rec.customer = customer;
+        rec.people = people;
+        rec.timeSlot = timeSlot;
+      }
+
+      // 若為媒合活動成團預約，同步更新其指派桌名
+      matchEvents.forEach(ev => {
+        if (ev.assignedTableId === oldTableId) {
+          ev.assignedTableId = newTable.id;
+          ev.assignedTableName = newTable.name;
+        }
+      });
+
+      closeEditResModal();
+      renderMatchingModule();
+    }
+
+    function deleteReservationActivity() {
+      const oldTableId = document.getElementById("edit-res-old-table-id").value;
+      closeEditResModal();
+      deleteReservationById(oldTableId);
+    }
+
+    function deleteReservationById(tableId) {
+      const table = tablesData.find(t => t.id === tableId);
+      if (!table) return;
+
+      matchEvents.forEach(ev => {
+        if (ev.assignedTableId === tableId) {
+          ev.assignedTableId = "";
+          ev.assignedTableName = "已取消場地";
+        }
+      });
+
+      table.status = "available";
+      table.customer = "";
+      table.people = 0;
+      table.checkInTime = "";
+      table.elapsed = "";
+      table.gameName = "";
+
+      bookingRecords = bookingRecords.filter(b => b.tableId !== tableId);
+      renderMatchingModule();
+    }
+
+    function handleTableLeave(tableId) {
+      const table = tablesData.find(t => t.id === tableId);
+      if (!table) return;
+
+      const releasedGame = table.gameName;
+
+      table.status = "available";
+      table.customer = "";
+      table.people = 0;
+      table.checkInTime = "";
+      table.elapsed = "";
+      table.gameName = "";
+
+      bookingRecords = bookingRecords.filter(b => b.tableId !== tableId);
+      rentalRecords = rentalRecords.filter(r => r.tableId !== tableId);
+
+      renderMatchingModule();
+      alert(`${table.name} 已完成離席結算！\n• 場地已釋放為空閒\n• 已移除該筆場地預約紀錄${releasedGame ? `\n• 出借桌遊《${releasedGame}》已歸還入庫` : ""}`);
+    }
+
+    // -------- 當日出租項目：名稱 (店內/店外/總計/可出借數量) --------
+    function renderDailyRentalList() {
+      const box = document.getElementById("daily-rental-list");
+      box.innerHTML = "";
+
+      inventoryData.forEach(game => {
+        const inStore = rentalRecords.filter(r => r.gameName === game.name && r.location === "店內").length;
+        const outStore = rentalRecords.filter(r => r.gameName === game.name && r.location === "店外").length;
+        const totalRented = inStore + outStore;
+        const available = Math.max(0, game.stock - totalRented);
+
+        const row = document.createElement("div");
+        row.className = "rental-item-row";
+        row.innerHTML = `
+          <span>${game.name} (${inStore}/${outStore}/${totalRented}/${available})</span>
+          <span class="badge ${available > 0 ? "badge-success" : "badge-danger"}">可借 ${available}</span>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    // -------- 場地預約紀錄（狀態統一顯示已預約或使用中，不標明媒合自動預約） --------
+    function renderBookingRecords() {
+      const tbody = document.getElementById("booking-records-tbody");
+      tbody.innerHTML = "";
+
+      if (bookingRecords.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">目前無場地預約紀錄</td></tr>`;
+        return;
+      }
+
+      bookingRecords.forEach(b => {
+        const badgeClass = b.status === "使用中" ? "badge-danger" : "badge-warning";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${b.customer}</td>
+          <td><strong>${b.tableName}</strong> (${b.people}人)</td>
+          <td>${b.timeSlot}</td>
+          <td><span class="badge ${badgeClass}">${b.status}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // -------- 媒合活動（日期時鐘選單、成團按鈕、成團後依舊可修改） --------
+    function formatDisplayDatetime(dtStr) {
+      if (!dtStr) return "";
+      return dtStr.replace("T", " ");
+    }
+
+    function renderMatchEvents() {
+      const tbody = document.getElementById("match-events-tbody");
+      tbody.innerHTML = "";
+
+      matchEvents.forEach(ev => {
+        const formed = ev.isFormed || ev.current >= ev.max;
+        const statusHtml = formed
+          ? `<span class="badge badge-success">已成團 (${ev.assignedTableName || "已排桌"})</span>`
+          : `<span class="badge badge-warning">招募中 (缺 ${Math.max(0, ev.max - ev.current)} 人)</span>`;
+
+        // 成團後依舊可以修改
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${ev.title}</strong><br/><span style="font-size:0.78rem; color:var(--text-muted);">主揪：${ev.host}</span></td>
+          <td><strong>${ev.current} / ${ev.max}</strong> 人</td>
+          <td>${formatDisplayDatetime(ev.datetime)}</td>
+          <td>${statusHtml}</td>
+          <td><button class="btn btn-outline btn-sm" onclick="openMatchModal('${ev.id}')">修改</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openMatchModal(editId = "") {
+      const modal = document.getElementById("match-modal");
+      const titleEl = document.getElementById("match-modal-title");
+      const groupBtn = document.getElementById("match-form-group-btn");
+      document.getElementById("match-edit-id").value = editId;
+
+      if (editId) {
+        const target = matchEvents.find(m => m.id === editId);
+        if (!target) return;
+        titleEl.textContent = "修改媒合活動";
+        document.getElementById("match-title-input").value = target.title;
+        document.getElementById("match-host-input").value = target.host;
+        document.getElementById("match-current-input").value = target.current;
+        document.getElementById("match-max-input").value = target.max;
+        document.getElementById("match-datetime-input").value = target.datetime;
+        groupBtn.style.display = target.isFormed ? "none" : "inline-flex";
+      } else {
+        titleEl.textContent = "新增媒合活動";
+        document.getElementById("match-form").reset();
+        document.getElementById("match-current-input").value = 1;
+        document.getElementById("match-max-input").value = 6;
+        document.getElementById("match-datetime-input").value = "2026-12-02T19:00";
+        groupBtn.style.display = "inline-flex";
+      }
+
+      modal.style.display = "flex";
+    }
+
+    function closeMatchModal() {
+      document.getElementById("match-modal").style.display = "none";
+    }
+
+    // 點擊修改介面中的「立即成團並預約場地」按鈕
+    function forceFormGroup() {
+      const currentInput = document.getElementById("match-current-input");
+      const maxInput = document.getElementById("match-max-input");
+      if (parseInt(currentInput.value, 10) < parseInt(maxInput.value, 10)) {
+        // 若管理員手動提前成團，保留目前人數並直接觸發成團
+      }
+      processMatchSave(true);
+    }
+
+    function saveMatchEvent(e) {
+      e.preventDefault();
+      processMatchSave(false);
+    }
+
+    function processMatchSave(forceForm) {
+      const editId = document.getElementById("match-edit-id").value;
+      const title = document.getElementById("match-title-input").value.trim();
+      const host = document.getElementById("match-host-input").value.trim();
+      const current = parseInt(document.getElementById("match-current-input").value, 10);
+      const max = parseInt(document.getElementById("match-max-input").value, 10);
+      const datetime = document.getElementById("match-datetime-input").value;
+
+      if (!title || !host || !datetime) {
+        alert("請完整填寫活動主題、主揪與開團時間！");
+        return;
+      }
+
+      if (current > max) {
+        alert("目前人數不可大於人數上限！");
+        return;
+      }
+
+      const existing = editId ? matchEvents.find(m => m.id === editId) : null;
+      const shouldForm = forceForm || current >= max || (existing && existing.isFormed);
+      const displayTime = formatDisplayDatetime(datetime);
+
+      let assignedTableId = existing ? existing.assignedTableId : "";
+      let assignedTableName = existing ? existing.assignedTableName : "";
+
+      if (shouldForm) {
+        // 若尚未分配場地，依目前人數尋找空閒場地
+        if (!assignedTableId) {
+          const needSeats = Math.max(current, 2);
+          const candidates = tablesData
+            .filter(t => t.status === "available" && t.capacity >= needSeats)
+            .sort((a, b) => a.capacity - b.capacity);
+
+          if (candidates.length === 0) {
+            alert(`目前沒有可容納 ${needSeats} 人的空閒場地，無法完成成團預約！`);
+            return;
+          }
+
+          const chosenTable = candidates[0];
+          chosenTable.status = "reserved";
+          chosenTable.customer = `${host} (${title})`;
+          chosenTable.people = current;
+          chosenTable.checkInTime = displayTime;
+          assignedTableId = chosenTable.id;
+          assignedTableName = chosenTable.name;
+
+          // 移至場地預約紀錄，狀態統一顯示「已預約」
+          bookingRecords.unshift({
+            id: "B_" + Date.now(),
+            tableId: chosenTable.id,
+            tableName: chosenTable.name,
+            customer: `${host} (${title})`,
+            people: current,
+            timeSlot: displayTime,
+            status: "已預約"
+          });
+        } else {
+          // 已成團後再度修改：同步更新已預約的場地與預約紀錄
+          const table = tablesData.find(t => t.id === assignedTableId);
+          if (table) {
+            table.customer = `${host} (${title})`;
+            table.people = current;
+            table.checkInTime = displayTime;
+          }
+          const rec = bookingRecords.find(b => b.tableId === assignedTableId);
+          if (rec) {
+            rec.customer = `${host} (${title})`;
+            rec.people = current;
+            rec.timeSlot = displayTime;
+          }
+        }
+      }
+
+      if (existing) {
+        existing.title = title;
+        existing.host = host;
+        existing.current = current;
+        existing.max = max;
+        existing.datetime = datetime;
+        existing.isFormed = shouldForm;
+        existing.assignedTableId = assignedTableId;
+        existing.assignedTableName = assignedTableName;
+      } else {
+        matchEvents.unshift({
+          id: "M_EV_" + Date.now(),
+          title,
+          host,
+          current,
+          max,
+          datetime,
+          isFormed: shouldForm,
+          assignedTableId,
+          assignedTableName
+        });
+      }
+
+      closeMatchModal();
+      renderMatchingModule();
+      refreshHomeSummaries();
+    }
+
+    // -------- 桌遊出借狀況（下拉選單 + 歸還按鈕） --------
+    function syncRentalSelect() {
+      const sel = document.getElementById("rental-game-select");
+      const currentVal = sel.value;
+      sel.innerHTML = `<option value="ALL">-- 顯示全部出借中桌遊 --</option>`;
+
+      inventoryData.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g.name;
+        opt.textContent = g.name;
+        sel.appendChild(opt);
+      });
+
+      if (currentVal) sel.value = currentVal;
+      checkRentalStatus();
+    }
+
+    function checkRentalStatus() {
+      const selectedGame = document.getElementById("rental-game-select").value;
+      const resultBox = document.getElementById("rental-status-result");
+
+      const filtered = selectedGame === "ALL"
+        ? rentalRecords
+        : rentalRecords.filter(r => r.gameName === selectedGame);
+
+      if (filtered.length === 0) {
+        resultBox.innerHTML = `<div style="background:#f8fafc; padding:10px 12px; border-radius:8px; font-size:0.88rem; color:var(--text-muted);">
+          ${selectedGame === "ALL" ? "目前沒有任何出借中桌遊。" : `《${selectedGame}》目前沒有任何出借中紀錄，架上皆可正常取用。`}
+        </div>`;
+        return;
+      }
+
+      let rowsHtml = filtered.map(r => {
+        const locBadge = r.location === "店內"
+          ? `<span class="badge badge-info">店內</span>`
+          : `<span class="badge badge-warning">店外</span>`;
+        const overdueBadge = r.isOverdue
+          ? `<span class="badge badge-danger">已逾期</span>`
+          : `<span class="badge badge-success">未逾期</span>`;
+
+        return `
+          <tr>
+            <td><strong>${r.gameName}</strong></td>
+            <td>${r.borrower}</td>
+            <td>${locBadge}</td>
+            <td>${r.dueTime}</td>
+            <td>${overdueBadge}</td>
+            <td>
+              <button class="btn btn-success btn-sm" onclick="returnBoardgame('${r.id}')">歸還</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      resultBox.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>桌遊名稱</th>
+              <th>借用人</th>
+              <th>地點</th>
+              <th>預計歸還時間</th>
+              <th>是否逾期歸還</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function returnBoardgame(rentalId) {
+      const record = rentalRecords.find(r => r.id === rentalId);
+      if (!record) return;
+
+      if (record.tableId) {
+        const table = tablesData.find(t => t.id === record.tableId);
+        if (table && table.gameName === record.gameName) {
+          table.gameName = "";
+        }
+      }
+
+      rentalRecords = rentalRecords.filter(r => r.id !== rentalId);
+      renderMatchingModule();
+      refreshHomeSummaries();
+    }
+
+    function selectCategory(el, categoryName) {
+      document.querySelectorAll("#category-tags .tag").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    // ==================== 3. 進銷存管理 ====================
+    function renderInventoryList(filterText = "") {
+      const ul = document.getElementById("boardgame-list-ul");
+      const homeUl = document.getElementById("home-inventory-list");
+      const select = document.getElementById("tx-game-select");
+      ul.innerHTML = "";
+      homeUl.innerHTML = "";
+      select.innerHTML = "";
+
+      const lowStockItems = [];
+      const lowStockNames = [];
+
+      inventoryData.forEach(game => {
+        if (game.stock <= 2) {
+          lowStockItems.push(`${game.name} (剩 ${game.stock} 套)`);
+          lowStockNames.push(game.name);
+        }
+
+        // 首頁左側桌遊一覽
+        const homeLi = document.createElement("li");
+        homeLi.textContent = `${game.id} ${game.name}`;
+        homeLi.onclick = () => {
+          document.getElementById("home-inventory-input").value = game.name;
+          queryInventoryOnHome();
+        };
+        homeUl.appendChild(homeLi);
+
+        // 桌遊品項選單僅顯示名稱，不標示庫存
+        const opt = document.createElement("option");
+        opt.value = game.id;
+        opt.textContent = game.name;
+        select.appendChild(opt);
+
+        if (filterText && !game.name.includes(filterText) && !game.id.toLowerCase().includes(filterText.toLowerCase())) {
+          return;
+        }
+
+        const li = document.createElement("li");
+        const badgeClass = game.stock <= 2 ? "badge-danger" : "badge-success";
+        li.innerHTML = `<span><strong>${game.name}</strong></span><span class="badge ${badgeClass}">庫存：${game.stock}</span>`;
+        li.onclick = () => {
+          document.getElementById("inventory-search-input").value = game.name;
+          document.getElementById("inventory-search-result").innerHTML =
+            `<strong>[${game.id}] ${game.name}</strong> — 目前總庫存：<strong>${game.stock} 套</strong>`;
+        };
+        ul.appendChild(li);
+      });
+
+      const alertStr = lowStockItems.length > 0 ? lowStockItems.join("、") : "目前所有桌遊庫存充足！";
+      document.getElementById("low-stock-alert-text").textContent = alertStr;
+      document.getElementById("home-low-stock-text").textContent = lowStockNames.length > 0 ? lowStockNames.join("、") : "無";
+    }
+
+    function filterInventory() {
+      const kw = document.getElementById("inventory-search-input").value.trim();
+      renderInventoryList(kw);
+    }
+
+    function handleStockTransaction(e) {
+      e.preventDefault();
+      const type = document.getElementById("tx-type").value;
+      const gameId = document.getElementById("tx-game-select").value;
+      const qty = parseInt(document.getElementById("tx-qty").value, 10);
+
+      const target = inventoryData.find(g => g.id === gameId);
+      if (!target) return;
+
+      if ((type === "sell" || type === "scrap") && target.stock < qty) {
+        alert(`庫存不足！${target.name} 目前僅剩 ${target.stock} 套。`);
+        return;
+      }
+
+      if (type === "in") {
+        target.stock += qty;
+      } else {
+        target.stock -= qty;
+      }
+
+      renderInventoryList();
+      renderDailyRentalList();
+      refreshHomeSummaries();
+
+      const tbody = document.getElementById("tx-history-tbody");
+      const now = new Date();
+      const timeStr = `今日 ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+      let badgeHtml = "";
+      let deltaStr = "";
+      if (type === "in") {
+        badgeHtml = `<span class="badge badge-success">進貨</span>`;
+        deltaStr = `+${qty}`;
+      } else if (type === "sell") {
+        badgeHtml = `<span class="badge badge-warning">售出</span>`;
+        deltaStr = `-${qty}`;
+      } else {
+        badgeHtml = `<span class="badge badge-danger">報廢</span>`;
+        deltaStr = `-${qty}`;
+      }
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${timeStr}</td>
+        <td>${badgeHtml}</td>
+        <td>${target.name}</td>
+        <td>${deltaStr}</td>
+        <td><strong>${target.stock}</strong></td>
+      `;
+      tbody.prepend(tr);
+    }
+  </script>
+</body>
+</html>
