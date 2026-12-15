@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>媒合 & 預約 - 桌遊店管理員後台</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="navbar" id="app-navbar"></header>
+
+  <main class="main-container">
+    <div class="module-topbar">
+      <div class="module-title-group">
+        <a class="btn btn-outline btn-sm" href="index.html">← 返回首頁</a>
+        <h2>媒合 & 預約管理</h2>
+      </div>
+    </div>
+
+    <div class="status-banner">
+      <div class="kpi-box">
+        <span class="kpi-label">• 今日剩餘桌數：</span>
+        <span class="kpi-value" id="matching-free-tables" style="color:var(--success);">0 / 0 桌</span>
+      </div>
+      <div class="kpi-box">
+        <span class="kpi-label">• 招募中媒合活動：</span>
+        <span class="kpi-value" id="matching-total-groups">0 團</span>
+      </div>
+    </div>
+
+    <div class="wireframe-split">
+      <!-- 左側：今日場地排程 + 當日出租項目 -->
+      <div class="panel-box">
+        <h3>今日場地排程 <span style="font-size:0.76rem; font-weight:500; color:var(--text-muted);">(點擊空閒桌入座 / Hover 查看操作)</span></h3>
+        <div class="legend-row">
+          <div class="legend-item"><span class="dot" style="background:#ef4444;"></span>使用中</div>
+          <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span>已預約</div>
+          <div class="legend-item"><span class="dot" style="background:#22c55e;"></span>空閒(可排程)</div>
+        </div>
+        <div class="floor-grid" id="floor-grid-container"></div>
+
+        <h3>當日出租項目 <span style="font-size:0.78rem; font-weight:500; color:var(--text-muted);">(店內/店外/總計/可出借)</span></h3>
+        <div class="rental-list-box" id="daily-rental-list"></div>
+      </div>
+
+      <!-- 右側：場地預約紀錄、媒合活動、桌遊出借狀況 -->
+      <div class="panel-box">
+        <div class="sub-section">
+          <h4>場地預約紀錄</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>預約人 / 來源</th>
+                <th>桌號 / 人數</th>
+                <th>日期與時段</th>
+                <th>狀態</th>
+              </tr>
+            </thead>
+            <tbody id="booking-records-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-section-header">
+            <h4>媒合活動</h4>
+            <button class="btn btn-primary btn-sm" onclick="openMatchModal()">+ 新增媒合活動</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>活動主題</th>
+                <th>人數 (目前/上限)</th>
+                <th>活動日期與時段</th>
+                <th>狀態</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="match-events-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="sub-section">
+          <h4>桌遊出借狀況（自動記錄借出時間・借期 7 天・逾 7 天自動標記逾期）</h4>
+          <form id="rental-create-form" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-bottom:12px;">
+            <div style="display:grid; grid-template-columns:1.2fr 1fr 0.8fr auto; gap:8px; align-items:end;">
+              <div>
+                <label style="font-size:0.78rem; font-weight:600; display:block; margin-bottom:4px;">借用桌遊</label>
+                <select id="new-rental-game-select" class="form-control form-control-sm" required></select>
+              </div>
+              <div>
+                <label style="font-size:0.78rem; font-weight:600; display:block; margin-bottom:4px;">借用人 / 會員</label>
+                <input type="text" id="new-rental-borrower-input" class="form-control form-control-sm" placeholder="例如：王小明" required />
+              </div>
+              <div>
+                <label style="font-size:0.78rem; font-weight:600; display:block; margin-bottom:4px;">租借地點</label>
+                <select id="new-rental-location-select" class="form-control form-control-sm">
+                  <option value="店內">店內</option>
+                  <option value="店外">店外</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-success btn-sm" style="white-space:nowrap;">登記租借</button>
+            </div>
+          </form>
+
+          <div class="search-row">
+            <select id="rental-game-select" class="form-control" onchange="renderRentalStatusTable()"></select>
+            <button class="btn btn-primary" onclick="renderRentalStatusTable()">查詢</button>
+          </div>
+          <div id="rental-status-result"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal 1：媒合活動新增/修改 -->
+  <div class="modal-backdrop" id="match-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="match-modal-title" style="font-size:1.1rem;">新增媒合活動</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeMatchModal()">✕</button>
+      </div>
+      <form id="match-form">
+        <input type="hidden" id="match-edit-id" />
+        <div class="form-group">
+          <label>活動主題</label>
+          <input type="text" id="match-title-input" class="form-control" placeholder="例如：新手友善《阿瓦隆》心機局" required />
+        </div>
+        <div class="form-group">
+          <label>主揪 / 聯絡人</label>
+          <input type="text" id="match-host-input" class="form-control" placeholder="例如：王小明" required />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label>目前人數</label>
+            <input type="number" id="match-current-input" class="form-control" min="1" max="12" value="1" required />
+          </div>
+          <div class="form-group">
+            <label>人數上限</label>
+            <input type="number" id="match-max-input" class="form-control" min="2" max="12" value="6" required />
+          </div>
+        </div>
+        <div class="date-slot-grid">
+          <div class="form-group">
+            <label>活動日期</label>
+            <input type="date" id="match-date-input" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label>活動時段</label>
+            <select id="match-timeslot-input" class="form-control" required>
+              <option value="10:00 - 13:00">10:00 - 13:00</option>
+              <option value="13:00 - 16:00">13:00 - 16:00</option>
+              <option value="16:00 - 19:00">16:00 - 19:00</option>
+              <option value="19:00 - 22:00">19:00 - 22:00</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-actions" style="justify-content:space-between;">
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="match-delete-btn" class="btn btn-danger btn-sm" style="display:none;" onclick="deleteMatchEvent()">刪除</button>
+            <button type="button" id="match-form-group-btn" class="btn btn-success btn-sm" onclick="saveMatch(true)">成團</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeMatchModal()">取消</button>
+            <button type="submit" class="btn btn-primary btn-sm">儲存</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2：現場客人入座 -->
+  <div class="modal-backdrop" id="walkin-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="walkin-modal-title" style="font-size:1.1rem;">現場客人入座排程</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeWalkinModal()">✕</button>
+      </div>
+      <form id="walkin-form">
+        <input type="hidden" id="walkin-table-id" />
+        <div class="form-group">
+          <label>客人姓名 / 稱呼</label>
+          <input type="text" id="walkin-customer-input" class="form-control" required />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label id="walkin-people-label">入座人數</label>
+            <input type="number" id="walkin-people-input" class="form-control" min="1" value="2" required />
+          </div>
+          <div class="form-group">
+            <label>入座時間</label>
+            <input type="text" id="walkin-time-input" class="form-control" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>選擇店內桌遊（選填）</label>
+          <select id="walkin-game-select" class="form-control"></select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeWalkinModal()">取消</button>
+          <button type="submit" class="btn btn-success">確認安排入座</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3：修改預約座位 -->
+  <div class="modal-backdrop" id="edit-res-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="font-size:1.1rem;">修改預約座位與活動</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeEditResModal()">✕</button>
+      </div>
+      <form id="edit-res-form">
+        <input type="hidden" id="edit-res-old-table-id" />
+        <div class="form-group">
+          <label>預約人 / 活動名稱</label>
+          <input type="text" id="edit-res-customer" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>更換座位 / 包廂</label>
+          <select id="edit-res-table-select" class="form-control"></select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label>預約人數</label>
+            <input type="number" id="edit-res-people" class="form-control" min="1" max="12" required />
+          </div>
+          <div class="form-group">
+            <label>預約時段</label>
+            <input type="text" id="edit-res-timeslot" class="form-control" required />
+          </div>
+        </div>
+        <div class="modal-actions" style="justify-content:space-between;">
+          <button type="button" class="btn btn-danger" onclick="deleteResFromModal()">刪除活動</button>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn btn-outline" onclick="closeEditResModal()">取消</button>
+            <button type="submit" class="btn btn-primary">儲存修改</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="assets/supabase-config.js"></script>
+  <script src="assets/api.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+    requireAuth();
+    renderNavbar('matching');
+
+    let tablesData = [];
+    let bookingsData = [];
+    let matchesData = [];
+    let rentalsData = [];
+    let gamesData = [];
+
+    function isForToday(str) {
+      const m = (str || '').match(/\d{4}-\d{2}-\d{2}/);
+      return !m || m[0] === getTodayDateStr();
+    }
+
+    async function loadMatchingPage() {
+      try {
+        const res = await apiRequest('api/matching');
+        tablesData = res.tables || [];
+        bookingsData = res.bookings || [];
+        matchesData = res.matches || [];
+        gamesData = res.games || [];
+
+        rentalsData = (res.rentals || []).map(r => {
+          const meta = parseRentalMeta(r.due_time, r.created_at);
+          return {
+            ...r,
+            borrowedText: formatDateTimeMinute(new Date(meta.borrowedAtMs)),
+            dueText: formatDateTimeMinute(new Date(meta.dueAtMs)),
+            isOverdue: isRentalOverdue(meta.borrowedAtMs, meta.dueAtMs, r.is_overdue)
+          };
+        });
+
+        renderFloorGrid();
+        renderDailyRentals();
+        renderBookings();
+        renderMatches();
+        syncRentalDropdowns();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function renderFloorGrid() {
+      const container = document.getElementById('floor-grid-container');
+      container.innerHTML = '';
+      let freeCount = 0;
+
+      tablesData.forEach(t => {
+        const todayActive = isForToday(t.check_in_time);
+        const status = todayActive ? t.status : 'available';
+        if (status === 'available') freeCount++;
+
+        const upcoming = status === 'occupied'
+          ? bookingsData.find(b => b.table_id === t.id && isForToday(b.time_slot) && b.status !== '使用中')
+          : null;
+
+        const div = document.createElement('div');
+        div.className = `table-node ${status} ${t.is_vip ? 'vip' : ''}`;
+        if (status === 'available') div.onclick = () => openWalkinModal(t.id);
+
+        let label = '今日空閒（點擊安排現場入座）';
+        if (status === 'occupied') label = '今日使用中（Hover 詳情 / 離席）';
+        if (status === 'reserved') label = `今日 ${t.check_in_time} 已預約（Hover 修改）`;
+
+        const noteHtml = upcoming
+          ? `<div class="table-next-booking-note">🔔 後續有預約：${upcoming.time_slot}（${upcoming.customer}）</div>`
+          : '';
+
+        let tipHtml = '';
+        if (status === 'occupied') {
+          tipHtml = `
+            <div class="table-tooltip" onclick="event.stopPropagation()">
+              <div class="tooltip-title">${t.name} — 今日入座資訊</div>
+              <div><strong>預約人：</strong>${t.customer}</div>
+              <div><strong>人數：</strong>${t.people} 人</div>
+              <div><strong>入座時間：</strong>${t.check_in_time}</div>
+              <div><strong>桌遊：</strong>${t.game_name || '無借用桌遊'}</div>
+              ${upcoming ? `<div style="margin-top:6px; color:#fde68a;"><strong>後續預約：</strong>${upcoming.time_slot} (${upcoming.customer})</div>` : ''}
+              <div class="tooltip-btn-row">
+                <button class="tooltip-btn tooltip-btn-danger" onclick="handleLeave('${t.id}')">確認離席</button>
+              </div>
+            </div>
+          `;
+        } else if (status === 'reserved') {
+          tipHtml = `
+            <div class="table-tooltip" onclick="event.stopPropagation()">
+              <div class="tooltip-title">${t.name} — 今日預約資訊</div>
+              <div><strong>預約人：</strong>${t.customer}</div>
+              <div><strong>人數：</strong>${t.people} 人</div>
+              <div><strong>時段：</strong>${t.check_in_time}</div>
+              <div class="tooltip-btn-row">
+                <button class="tooltip-btn tooltip-btn-primary" onclick="openEditResModal('${t.id}')">修改預約</button>
+                <button class="tooltip-btn tooltip-btn-danger" onclick="deleteReservation('${t.id}')">刪除活動</button>
+              </div>
+            </div>
+          `;
+        }
+
+        div.innerHTML = `<div class="table-name">${t.name} (${t.capacity}人)</div><div class="table-state-text">${label}</div>${noteHtml}${tipHtml}`;
+        container.appendChild(div);
+      });
+
+      document.getElementById('matching-free-tables').textContent = `${freeCount} / ${tablesData.length} 桌`;
+      document.getElementById('matching-total-groups').textContent = `${matchesData.length} 團`;
+    }
+
+    function renderDailyRentals() {
+      const box = document.getElementById('daily-rental-list');
+      box.innerHTML = gamesData.map(g => {
+        const inCnt = rentalsData.filter(r => r.game_name === g.name && r.location === '店內').length;
+        const outCnt = rentalsData.filter(r => r.game_name === g.name && r.location === '店外').length;
+        const tot = inCnt + outCnt;
+        const avail = Math.max(0, Number(g.stock) - tot);
+        return `<div class="rental-item-row">
+          <span>${g.name} (${inCnt}/${outCnt}/${tot}/${avail})</span>
+          <span class="badge ${avail > 0 ? 'badge-success' : 'badge-danger'}">可借 ${avail}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function renderBookings() {
+      const tbody = document.getElementById('booking-records-tbody');
+      if (bookingsData.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">目前無場地預約紀錄</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = bookingsData.map(b => `
+        <tr>
+          <td>${b.customer}</td>
+          <td><strong>${b.table_name}</strong> (${b.people}人)</td>
+          <td>${b.time_slot}</td>
+          <td><span class="badge ${b.status === '使用中' ? 'badge-danger' : 'badge-warning'}">${b.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderMatches() {
+      const tbody = document.getElementById('match-events-tbody');
+      if (matchesData.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">目前無招募中媒合活動</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = matchesData.map(ev => `
+        <tr>
+          <td><strong>${ev.title}</strong><br/><span style="font-size:0.78rem; color:var(--text-muted);">主揪：${ev.host}</span></td>
+          <td><strong>${ev.current_players} / ${ev.max_players}</strong> 人</td>
+          <td>${ev.event_datetime}</td>
+          <td><span class="badge badge-warning">招募中 (缺 ${Math.max(0, ev.max_players - ev.current_players)} 人)</span></td>
+          <td><button class="btn btn-outline btn-sm" onclick="openMatchModal('${ev.id}')">修改</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function openMatchModal(editId = '') {
+      document.getElementById('match-edit-id').value = editId;
+      const deleteBtn = document.getElementById('match-delete-btn');
+      if (editId) {
+        const ev = matchesData.find(x => String(x.id) === String(editId));
+        if (!ev) return;
+        document.getElementById('match-modal-title').textContent = '修改媒合活動';
+        document.getElementById('match-title-input').value = ev.title;
+        document.getElementById('match-host-input').value = ev.host;
+        document.getElementById('match-current-input').value = ev.current_players;
+        document.getElementById('match-max-input').value = ev.max_players;
+        const dm = (ev.event_datetime || '').match(/(\d{4}-\d{2}-\d{2})\s+(.*)/);
+        document.getElementById('match-date-input').value = dm ? dm[1] : getTodayDateStr();
+        document.getElementById('match-timeslot-input').value = dm ? dm[2] : '19:00 - 22:00';
+        deleteBtn.style.display = 'inline-flex';
+      } else {
+        document.getElementById('match-modal-title').textContent = '新增媒合活動';
+        document.getElementById('match-form').reset();
+        document.getElementById('match-current-input').value = 1;
+        document.getElementById('match-max-input').value = 6;
+        document.getElementById('match-date-input').value = getTodayDateStr();
+        document.getElementById('match-timeslot-input').value = '19:00 - 22:00';
+        deleteBtn.style.display = 'none';
+      }
+      document.getElementById('match-modal').style.display = 'flex';
+    }
+
+    function closeMatchModal() {
+      document.getElementById('match-modal').style.display = 'none';
+    }
+
+    async function saveMatch(forceForm) {
+      try {
+        const res = await apiRequest('api/matching?action=save_match', {
+          method: 'POST',
+          body: JSON.stringify({
+            id: document.getElementById('match-edit-id').value,
+            title: document.getElementById('match-title-input').value.trim(),
+            host: document.getElementById('match-host-input').value.trim(),
+            current: Number(document.getElementById('match-current-input').value),
+            max: Number(document.getElementById('match-max-input').value),
+            date: document.getElementById('match-date-input').value,
+            slot: document.getElementById('match-timeslot-input').value,
+            force_form: forceForm
+          })
+        });
+        closeMatchModal();
+        if (res.formed && res.message) alert(res.message);
+        await loadMatchingPage();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    document.getElementById('match-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      saveMatch(false);
+    });
+
+    async function deleteMatchEvent() {
+      const id = document.getElementById('match-edit-id').value;
+      if (!id || !confirm('確定要刪除此媒合活動嗎？')) return;
+      try {
+        await apiRequest('api/matching?action=delete_match', {
+          method: 'POST',
+          body: JSON.stringify({ id })
+        });
+        closeMatchModal();
+        await loadMatchingPage();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function openWalkinModal(tableId) {
+      const t = tablesData.find(x => x.id === tableId);
+      if (!t) return;
+      document.getElementById('walkin-table-id').value = t.id;
+      document.getElementById('walkin-modal-title').textContent = `現場客人入座 — ${t.name}（上限 ${t.capacity} 人）`;
+      document.getElementById('walkin-people-input').max = t.capacity;
+      document.getElementById('walkin-people-input').value = Math.min(2, t.capacity);
+      const now = new Date();
+      document.getElementById('walkin-time-input').value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      const gSel = document.getElementById('walkin-game-select');
+      gSel.innerHTML = `<option value="">-- 暫不借用桌遊 --</option>` + gamesData.map(g => {
+        const rented = rentalsData.filter(r => r.game_name === g.name).length;
+        const avail = Math.max(0, Number(g.stock) - rented);
+        return avail > 0 ? `<option value="${g.name}">${g.name}（可借 ${avail} 組）</option>` : '';
+      }).join('');
+
+      document.getElementById('walkin-modal').style.display = 'flex';
+    }
+
+    function closeWalkinModal() {
+      document.getElementById('walkin-modal').style.display = 'none';
+    }
+
+    document.getElementById('walkin-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await apiRequest('api/matching?action=walkin', {
+          method: 'POST',
+          body: JSON.stringify({
+            table_id: document.getElementById('walkin-table-id').value,
+            customer: document.getElementById('walkin-customer-input').value.trim(),
+            people: Number(document.getElementById('walkin-people-input').value),
+            check_in_time: document.getElementById('walkin-time-input').value.trim(),
+            game_name: document.getElementById('walkin-game-select').value
+          })
+        });
+        closeWalkinModal();
+        await loadMatchingPage();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    async function handleLeave(tableId) {
+      try {
+        await apiRequest('api/matching?action=leave', {
+          method: 'POST',
+          body: JSON.stringify({ table_id: tableId })
+        });
+        await loadMatchingPage();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function openEditResModal(tableId) {
+      const t = tablesData.find(x => x.id === tableId);
+      if (!t) return;
+      document.getElementById('edit-res-old-table-id').value = t.id;
+      document.getElementById('edit-res-customer').value = t.customer;
+      document.getElementById('edit-res-people').value = t.people;
+      document.getElementById('edit-res-timeslot').value = t.check_in_time;
+      const sel = document.getElementById('edit-res-table-select');
+      sel.innerHTML = tablesData.filter(x => x.id === t.id || x.status === 'available')
+        .map(x => `<option value="${x.id}" ${x.id === t.id ? 'selected' : ''}>${x.name} (上限 ${x.capacity} 人)</option>`).join('');
+      document.getElementById('edit-res-modal').style.display = 'flex';
+    }
+
+    function closeEditResModal() {
+      document.getElementById('edit-res-modal').style.display = 'none';
+    }
+
+    document.getElementById('edit-res-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await apiRequest('api/matching?action=edit_reservation', {
+          method: 'POST',
+          body: JSON.stringify({
+            old_table_id: document.getElementById('edit-res-old-table-id').value,
+            new_table_id: document.getElementById('edit-res-table-select').value,
+            customer: document.getElementById('edit-res-customer').value.trim(),
+            people: Number(document.getElementById('edit-res-people').value),
+            time_slot: document.getElementById('edit-res-timeslot').value.trim()
+          })
+        });
+        closeEditResModal();
+        await loadMatchingPage();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    async function deleteResFromModal() {
+      const id = document.getElementById('edit-res-old-table-id').value;
+      closeEditResModal();
+      await deleteReservation(id);
+    }
+
+    async function deleteReservation(tableId) {
+      try {
+        await apiRequest('api/matching?action=delete_reservation', {
+          method: 'POST',
+          body: JSON.stringify({ table_id: tableId })
+        });
+        await loadMatchingPage();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function syncRentalDropdowns() {
+      const filterSel = document.getElementById('rental-game-select');
+      const prev = filterSel.value;
+      filterSel.innerHTML = `<option value="ALL">-- 顯示全部出借中桌遊 --</option>` +
+        gamesData.map(g => `<option value="${g.name}">${g.name}</option>`).join('');
+      if (prev) filterSel.value = prev;
+
+      const createSel = document.getElementById('new-rental-game-select');
+      createSel.innerHTML = gamesData.map(g => {
+        const rented = rentalsData.filter(r => r.game_name === g.name).length;
+        const avail = Math.max(0, Number(g.stock) - rented);
+        return `<option value="${g.name}">${g.name}（可借 ${avail} 組）</option>`;
+      }).join('');
+
+      renderRentalStatusTable();
+    }
+
+    document.getElementById('rental-create-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await apiRequest('api/matching?action=create_rental', {
+          method: 'POST',
+          body: JSON.stringify({
+            game_name: document.getElementById('new-rental-game-select').value,
+            borrower: document.getElementById('new-rental-borrower-input').value.trim(),
+            location: document.getElementById('new-rental-location-select').value
+          })
+        });
+        document.getElementById('new-rental-borrower-input').value = '';
+        await loadMatchingPage();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    function renderRentalStatusTable() {
+      const selected = document.getElementById('rental-game-select').value;
+      const box = document.getElementById('rental-status-result');
+      const list = selected === 'ALL' ? rentalsData : rentalsData.filter(r => r.game_name === selected);
+
+      if (list.length === 0) {
+        box.innerHTML = `<div style="background:#f8fafc; padding:10px 12px; border-radius:8px; font-size:0.88rem; color:var(--text-muted);">目前無符合的出借中紀錄。</div>`;
+        return;
+      }
+
+      box.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>桌遊名稱</th>
+              <th>借用人</th>
+              <th>地點</th>
+              <th>租借時間 / 到期日(7天)</th>
+              <th>租借狀態</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.map(r => `
+              <tr>
+                <td><strong>${r.game_name}</strong></td>
+                <td>${r.borrower}</td>
+                <td><span class="badge ${r.location === '店內' ? 'badge-info' : 'badge-warning'}">${r.location}</span></td>
+                <td><div>借出：${r.borrowedText}</div><div style="font-size:0.78rem; color:var(--text-muted);">到期：${r.dueText}</div></td>
+                <td><span class="badge ${r.isOverdue ? 'badge-danger' : 'badge-success'}">${r.isOverdue ? '逾期' : '正常（7天內）'}</span></td>
+                <td><button class="btn btn-success btn-sm" onclick="returnRental('${r.id}')">歸還</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function returnRental(id) {
+      try {
+        await apiRequest('api/matching?action=return_rental', {
+          method: 'POST',
+          body: JSON.stringify({ id })
+        });
+        await loadMatchingPage();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    loadMatchingPage();
+  </script>
+</body>
+</html>

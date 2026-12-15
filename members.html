@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>會員管理 - 桌遊店管理員後台</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="navbar" id="app-navbar"></header>
+
+  <main class="main-container">
+    <div class="module-topbar">
+      <div class="module-title-group">
+        <a class="btn btn-outline btn-sm" href="index.html">← 返回首頁</a>
+        <h2>會員詳細資料與修正管理</h2>
+      </div>
+    </div>
+
+    <div class="status-banner">
+      <div class="kpi-box">
+        <span class="kpi-label">• 目前登記會員數：</span>
+        <span class="kpi-value" id="member-count-kpi">0 位</span>
+      </div>
+      <span style="color:var(--text-muted); font-size:0.88rem;">點選左側會員可檢視並修正基本資料、預約場次與借閱桌遊</span>
+    </div>
+
+    <div class="wireframe-split">
+      <div class="panel-box">
+        <h3>會員一覽</h3>
+        <ul class="item-list" id="member-list-ul"></ul>
+      </div>
+
+      <div class="panel-box">
+        <div class="sub-section">
+          <h4>會員資料查詢</h4>
+          <div class="search-row">
+            <input type="text" id="member-search-input" class="form-control" placeholder="輸入會員編號或姓名 (例如: M001 / 王小明)..." />
+            <button class="btn btn-primary" onclick="searchMember()">查詢</button>
+          </div>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-section-header">
+            <h4>會員基本資料與場次／桌遊修正</h4>
+            <span class="badge badge-info" id="edit-member-id-badge">請選擇會員</span>
+          </div>
+          <form id="member-edit-form">
+            <input type="hidden" id="edit-member-id" />
+            <input type="hidden" id="edit-member-old-name" />
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>會員姓名</label>
+                <input type="text" id="edit-member-name" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>電話號碼</label>
+                <input type="text" id="edit-member-phone" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>目前預約場次（同步更新場地排程與預約紀錄）</label>
+                <select id="edit-member-booking-select" class="form-control"></select>
+              </div>
+              <div class="form-group">
+                <label>目前借閱桌遊（同步更新桌遊出借狀況）</label>
+                <select id="edit-member-game-select" class="form-control"></select>
+              </div>
+            </div>
+            <div style="text-align:right; margin-top:8px;">
+              <button type="submit" class="btn btn-primary">儲存修正並同步至預約媒合</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="sub-section">
+          <h4>會員消費紀錄</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>消費日期</th>
+                <th>消費項目明細</th>
+                <th>消費金額</th>
+              </tr>
+            </thead>
+            <tbody id="member-spend-tbody">
+              <tr><td colspan="3" style="text-align:center; color:var(--text-muted);">請先查詢或點選會員以檢視消費紀錄</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="assets/supabase-config.js"></script>
+  <script src="assets/api.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+    requireAuth();
+    renderNavbar('members');
+
+    let membersData = [];
+    let tablesData = [];
+    let rentalsData = [];
+    let gamesData = [];
+
+    async function loadMembersPage() {
+      try {
+        const res = await apiRequest('api/members');
+        membersData = res.members || [];
+        tablesData = res.tables || [];
+        rentalsData = res.rentals || [];
+        gamesData = res.games || [];
+
+        document.getElementById('member-count-kpi').textContent = `${membersData.length} 位`;
+        renderMemberList();
+
+        const params = new URLSearchParams(window.location.search);
+        const targetId = params.get('id');
+        if (targetId) {
+          selectMember(targetId);
+        } else if (membersData.length > 0) {
+          selectMember(membersData[0].id);
+        }
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function renderMemberList() {
+      const ul = document.getElementById('member-list-ul');
+      ul.innerHTML = membersData.map(m =>
+        `<li id="mem-item-${m.id}" onclick="selectMember('${m.id}')">
+          <span><strong>${m.id}</strong> ${m.name}</span>
+          <span class="badge badge-info">${m.level}</span>
+        </li>`
+      ).join('');
+    }
+
+    function searchMember() {
+      const kw = document.getElementById('member-search-input').value.trim().toLowerCase();
+      if (!kw) return;
+      const found = membersData.find(m =>
+        m.id.toLowerCase().includes(kw) || m.name.toLowerCase().includes(kw) || m.phone.includes(kw)
+      );
+      if (found) selectMember(found.id);
+      else alert(`查無符合「${kw}」的會員資料。`);
+    }
+
+    function selectMember(memberId) {
+      const m = membersData.find(x => x.id === memberId);
+      if (!m) return;
+
+      document.querySelectorAll('#member-list-ul li').forEach(el => el.classList.remove('selected'));
+      const activeLi = document.getElementById(`mem-item-${m.id}`);
+      if (activeLi) activeLi.classList.add('selected');
+
+      document.getElementById('edit-member-id').value = m.id;
+      document.getElementById('edit-member-old-name').value = m.name;
+      document.getElementById('edit-member-id-badge').textContent = `${m.id} (${m.level})`;
+      document.getElementById('edit-member-name').value = m.name;
+      document.getElementById('edit-member-phone').value = m.phone;
+
+      const bookingSel = document.getElementById('edit-member-booking-select');
+      const currentTable = tablesData.find(t => (t.status === 'occupied' || t.status === 'reserved') && t.customer.includes(m.name));
+      bookingSel.innerHTML = `<option value="NONE">-- 無預約場次 --</option>`;
+      tablesData.forEach(t => {
+        if ((currentTable && t.id === currentTable.id) || t.status === 'available') {
+          const isCur = currentTable && t.id === currentTable.id;
+          bookingSel.innerHTML += `<option value="${t.id}" ${isCur ? 'selected' : ''}>${t.name} (${t.capacity}人桌)${isCur ? ' [目前場次]' : ' [可預約]'}</option>`;
+        }
+      });
+
+      const gameSel = document.getElementById('edit-member-game-select');
+      const currentRental = rentalsData.find(r => r.borrower === m.name);
+      gameSel.innerHTML = `<option value="NONE">-- 無借閱桌遊 --</option>`;
+      gamesData.forEach(g => {
+        const rentedCnt = rentalsData.filter(r => r.game_name === g.name).length;
+        const avail = Math.max(0, Number(g.stock) - rentedCnt);
+        const isCur = currentRental && currentRental.game_name === g.name;
+        if (isCur || avail > 0) {
+          gameSel.innerHTML += `<option value="${g.name}" ${isCur ? 'selected' : ''}>${g.name}${isCur ? ' [目前借閱中]' : ` (可借 ${avail} 組)`}</option>`;
+        }
+      });
+
+      const spendTbody = document.getElementById('member-spend-tbody');
+      if (!m.spends || m.spends.length === 0) {
+        spendTbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--text-muted);">該會員尚無消費紀錄</td></tr>`;
+      } else {
+        spendTbody.innerHTML = m.spends.map(s =>
+          `<tr><td>${s.spend_date}</td><td>${s.detail}</td><td><strong>NT$ ${s.amount}</strong></td></tr>`
+        ).join('');
+      }
+    }
+
+    document.getElementById('member-edit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('edit-member-id').value;
+      if (!id) return alert('請先選擇會員！');
+
+      try {
+        const res = await apiRequest('api/members?action=update', {
+          method: 'POST',
+          body: JSON.stringify({
+            id,
+            old_name: document.getElementById('edit-member-old-name').value,
+            name: document.getElementById('edit-member-name').value.trim(),
+            phone: document.getElementById('edit-member-phone').value.trim(),
+            table_id: document.getElementById('edit-member-booking-select').value,
+            game_name: document.getElementById('edit-member-game-select').value
+          })
+        });
+        alert(res.message);
+        await loadMembersPage();
+        selectMember(id);
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    loadMembersPage();
+  </script>
+</body>
+</html>

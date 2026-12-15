@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>總覽首頁 - 桌遊店管理員後台</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="navbar" id="app-navbar"></header>
+
+  <main class="main-container">
+    <div class="dashboard-header">
+      <div>
+        <h2>管理員控制台首頁</h2>
+        <p>可直接在首頁框框進行即時查詢，或點擊右上角按鈕進入獨立功能頁面</p>
+      </div>
+    </div>
+
+    <div class="wireframe-home-grid">
+      <!-- 會員管理 -->
+      <div class="wf-card">
+        <div class="wf-card-top">
+          <a class="wf-card-title" href="members.html">會員管理</a>
+          <a class="wf-click-tip" href="members.html">進入完整頁面 →</a>
+        </div>
+        <div style="margin-bottom:10px; font-weight:700; color:#0f172a;">
+          • 會員總數：<span id="home-member-total" style="color:var(--primary);">0 人</span>
+        </div>
+        <div class="wf-mini-body">
+          <div class="wf-mini-left">
+            <div class="wf-mini-left-title">會員一覽</div>
+            <ul class="wf-mini-list" id="home-member-list"></ul>
+          </div>
+          <div class="wf-mini-right">
+            <div class="wf-bullet">會員資料查詢</div>
+            <div class="wf-inline-search">
+              <input type="text" id="home-member-input" class="form-control form-control-sm" placeholder="輸入編號或姓名 (如 M001)" />
+              <button class="btn btn-primary btn-xs" onclick="searchMemberOnHome()">查詢</button>
+            </div>
+            <div id="home-member-result" class="wf-query-result">
+              請點選左側會員或輸入編號／姓名查詢資料。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 媒合 & 預約 -->
+      <div class="wf-card">
+        <div class="wf-card-top">
+          <a class="wf-card-title" href="matching.html">媒合 & 預約</a>
+          <a class="wf-click-tip" href="matching.html">進入完整頁面 →</a>
+        </div>
+        <div style="display:flex; gap:20px; margin-bottom:10px; font-weight:700; color:#0f172a;">
+          <span>• 剩餘桌數：<span id="home-free-tables" style="color:var(--success);">0 桌</span></span>
+          <span>• 媒合數量：<span id="home-match-count" style="color:var(--primary);">0 團</span></span>
+        </div>
+        <div class="wf-mini-body">
+          <div class="wf-mini-box-stack">
+            <a class="wf-sub-box" href="matching.html">
+              <div style="font-weight:700; margin-bottom:3px;">當日場地排程</div>
+              <div style="font-size:0.78rem; color:#475569;" id="home-schedule-summary">載入中...</div>
+            </a>
+            <a class="wf-sub-box" href="matching.html">
+              <div style="font-weight:700; margin-bottom:3px;">當日出租項目</div>
+              <div style="font-size:0.78rem; color:#475569;" id="home-rental-summary">載入中...</div>
+            </a>
+          </div>
+          <div class="wf-mini-right">
+            <div class="wf-bullet">場地預約紀錄 & 媒合活動</div>
+            <div class="wf-bullet">桌遊出借狀況查詢</div>
+            <div class="wf-inline-search">
+              <select id="home-rental-select" class="form-control form-control-sm" onchange="queryRentalOnHome()"></select>
+              <button class="btn btn-primary btn-xs" onclick="queryRentalOnHome()">查詢</button>
+            </div>
+            <div id="home-rental-result" class="wf-query-result">
+              請選擇桌遊查看目前出借與逾期概況。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 進銷存 -->
+      <div class="wf-card">
+        <div class="wf-card-top">
+          <a class="wf-card-title" href="inventory.html">進銷存</a>
+          <a class="wf-click-tip" href="inventory.html">進入完整頁面 →</a>
+        </div>
+        <div style="margin-bottom:10px; font-weight:700; color:var(--danger);">
+          • 低庫存提醒：<span id="home-low-stock-text">檢查中...</span>
+        </div>
+        <div class="wf-mini-body">
+          <div class="wf-mini-left">
+            <div class="wf-mini-left-title">桌遊一覽</div>
+            <ul class="wf-mini-list" id="home-inventory-list"></ul>
+          </div>
+          <div class="wf-mini-right">
+            <div class="wf-bullet">庫存查詢</div>
+            <div class="wf-inline-search">
+              <input type="text" id="home-inventory-input" class="form-control form-control-sm" placeholder="輸入桌遊名稱查詢..." />
+              <button class="btn btn-primary btn-xs" onclick="queryInventoryOnHome()">查詢</button>
+            </div>
+            <div id="home-inventory-result" class="wf-query-result">
+              點擊左側桌遊或輸入名稱查詢目前庫存量。
+            </div>
+            <a class="wf-bullet" href="inventory.html" style="text-decoration:none;">進貨 & 售出 / 報廢登錄 →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 營運報表區 -->
+      <div class="wf-placeholder-card">
+        <div style="font-size:1.1rem; font-weight:700; margin-bottom:6px;">營運報表區（其他組員負責）</div>
+        <div style="font-size:0.85rem;">保留四格對稱版面配置</div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="assets/supabase-config.js"></script>
+  <script src="assets/api.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+    requireAuth();
+    renderNavbar('home');
+
+    let membersCache = [];
+    let bookingsCache = [];
+    let rentalsCache = [];
+    let gamesCache = [];
+
+    async function initHome() {
+      try {
+        const [mRes, matchRes] = await Promise.all([
+          apiRequest('api/members'),
+          apiRequest('api/matching')
+        ]);
+
+        membersCache = mRes.members || [];
+        bookingsCache = matchRes.bookings || [];
+        gamesCache = matchRes.games || [];
+        const tables = matchRes.tables || [];
+        const matches = matchRes.matches || [];
+
+        rentalsCache = (matchRes.rentals || []).map(r => {
+          const meta = parseRentalMeta(r.due_time, r.created_at);
+          return {
+            ...r,
+            isOverdue: isRentalOverdue(meta.borrowedAtMs, meta.dueAtMs, r.is_overdue)
+          };
+        });
+
+        document.getElementById('home-member-total').textContent = `${membersCache.length} 人`;
+        const mList = document.getElementById('home-member-list');
+        mList.innerHTML = membersCache.map(m =>
+          `<li onclick="selectHomeMember('${m.id}')">${m.id} ${m.name}</li>`
+        ).join('');
+
+        const freeCount = tables.filter(t => t.status === 'available').length;
+        const occCount = tables.filter(t => t.status === 'occupied').length;
+        const resCount = tables.filter(t => t.status === 'reserved').length;
+        document.getElementById('home-free-tables').textContent = `${freeCount} 桌`;
+        document.getElementById('home-match-count').textContent = `${matches.length} 團`;
+        document.getElementById('home-schedule-summary').textContent = `使用中 ${occCount} 桌 / 已預約 ${resCount} 桌`;
+
+        const inCnt = rentalsCache.filter(r => r.location === '店內').length;
+        const outCnt = rentalsCache.filter(r => r.location === '店外').length;
+        document.getElementById('home-rental-summary').textContent = `店內 ${inCnt} 組 / 店外 ${outCnt} 組`;
+
+        const rentalSel = document.getElementById('home-rental-select');
+        rentalSel.innerHTML = `<option value="ALL">-- 選擇桌遊查詢出借 --</option>` +
+          gamesCache.map(g => `<option value="${g.name}">${g.name}</option>`).join('');
+        queryRentalOnHome();
+
+        const invList = document.getElementById('home-inventory-list');
+        invList.innerHTML = gamesCache.map(g =>
+          `<li onclick="selectHomeGame('${g.name}')">${g.id} ${g.name}</li>`
+        ).join('');
+
+        const lowGames = gamesCache.filter(g => Number(g.stock) <= 2).map(g => g.name);
+        document.getElementById('home-low-stock-text').textContent = lowGames.length ? lowGames.join('、') : '無';
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function selectHomeMember(id) {
+      document.getElementById('home-member-input').value = id;
+      searchMemberOnHome();
+    }
+
+    function searchMemberOnHome() {
+      const kw = document.getElementById('home-member-input').value.trim().toLowerCase();
+      const box = document.getElementById('home-member-result');
+      if (!kw) return;
+      const m = membersCache.find(x => x.id.toLowerCase().includes(kw) || x.name.toLowerCase().includes(kw));
+      if (!m) {
+        box.innerHTML = `<span style="color:var(--danger);">查無符合「${kw}」的會員資料。</span>`;
+        return;
+      }
+      const b = bookingsCache.find(rec => rec.customer.includes(m.name));
+      const g = rentalsCache.filter(r => r.borrower === m.name).map(r => `${r.game_name}(${r.location})`).join('、');
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div>
+            <div><strong>姓名：</strong>${m.name} (${m.id})</div>
+            <div><strong>電話：</strong>${m.phone}</div>
+            <div><strong>預約場次：</strong>${b ? `${b.table_name} (${b.time_slot})` : '無'}</div>
+            <div><strong>借閱桌遊：</strong>${g || '無'}</div>
+          </div>
+          <a class="btn btn-warning btn-xs" href="members.html?id=${encodeURIComponent(m.id)}">修正</a>
+        </div>
+      `;
+    }
+
+    function queryRentalOnHome() {
+      const val = document.getElementById('home-rental-select').value;
+      const box = document.getElementById('home-rental-result');
+      if (!val || val === 'ALL') {
+        const overdue = rentalsCache.filter(r => r.isOverdue).length;
+        box.innerHTML = `目前共有 <strong>${rentalsCache.length} 組</strong>出借中，其中 <strong style="color:var(--danger);">${overdue} 組逾期</strong>。`;
+        return;
+      }
+      const list = rentalsCache.filter(r => r.game_name === val);
+      const gameObj = gamesCache.find(g => g.name === val);
+      const avail = gameObj ? Math.max(0, Number(gameObj.stock) - list.length) : 0;
+      box.innerHTML = list.length === 0
+        ? `<strong>《${val}》</strong>目前無出借紀錄，可借 <strong>${avail} 組</strong>。`
+        : `<strong>《${val}》</strong>出借 ${list.length} 組（可借 ${avail} 組）：${list.map(r => `${r.borrower}${r.isOverdue ? '(逾期)' : ''}`).join('、')}`;
+    }
+
+    function selectHomeGame(name) {
+      document.getElementById('home-inventory-input').value = name;
+      queryInventoryOnHome();
+    }
+
+    function queryInventoryOnHome() {
+      const kw = document.getElementById('home-inventory-input').value.trim();
+      const box = document.getElementById('home-inventory-result');
+      const found = gamesCache.find(g => g.name.includes(kw));
+      box.innerHTML = found
+        ? `<strong>《${found.name}》</strong>目前總庫存：<strong>${found.stock} 套</strong>`
+        : `<span style="color:var(--danger);">查無「${kw}」的庫存紀錄。</span>`;
+    }
+
+    initHome();
+  </script>
+</body>
+</html>

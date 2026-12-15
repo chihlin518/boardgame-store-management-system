@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>進銷存管理 - 桌遊店管理員後台</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="navbar" id="app-navbar"></header>
+
+  <main class="main-container">
+    <div class="module-topbar">
+      <div class="module-title-group">
+        <a class="btn btn-outline btn-sm" href="index.html">← 返回首頁</a>
+        <h2>進銷存管理</h2>
+      </div>
+    </div>
+
+    <div class="status-banner" style="border-left: 4px solid var(--danger);">
+      <div class="kpi-box">
+        <span class="kpi-label" style="color:var(--danger);">• 低庫存提醒：</span>
+        <span id="low-stock-alert-text" style="font-weight:700; color:var(--danger);">載入中...</span>
+      </div>
+    </div>
+
+    <div class="wireframe-split">
+      <div class="panel-box">
+        <h3>桌遊一覽</h3>
+        <ul class="item-list" id="boardgame-list-ul"></ul>
+      </div>
+
+      <div class="panel-box">
+        <div class="sub-section">
+          <h4>庫存查詢</h4>
+          <div class="search-row">
+            <input type="text" id="inventory-search-input" class="form-control" placeholder="輸入桌遊名稱查詢庫存..." oninput="renderGames()" />
+            <button class="btn btn-primary" onclick="renderGames()">查詢</button>
+          </div>
+          <div id="inventory-search-result" style="font-size:0.9rem; color:var(--text-muted);">
+            即時篩選左側桌遊清單，或點擊左側項目檢視目前庫存。
+          </div>
+        </div>
+
+        <div class="sub-section">
+          <h4>進貨 & 售出 / 報廢登錄</h4>
+          <form id="stock-log-form" class="form-grid-4">
+            <div>
+              <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">異動類型</label>
+              <select id="tx-type" class="form-control">
+                <option value="in">進貨 (+)</option>
+                <option value="sell">售出 (-)</option>
+                <option value="scrap">報廢 (-)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">桌遊品項</label>
+              <select id="tx-game-select" class="form-control"></select>
+            </div>
+            <div>
+              <label style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:4px;">數量</label>
+              <input type="number" id="tx-qty" class="form-control" min="1" value="1" required />
+            </div>
+            <div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">確認登錄</button>
+            </div>
+          </form>
+
+          <div style="margin-top:18px;">
+            <p style="font-size:0.85rem; font-weight:600; margin-bottom:8px; color:var(--text-muted);">近期異動紀錄：</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>時間</th>
+                  <th>異動類型</th>
+                  <th>桌遊名稱</th>
+                  <th>異動數量</th>
+                  <th>總庫存</th>
+                </tr>
+              </thead>
+              <tbody id="tx-history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="assets/supabase-config.js"></script>
+  <script src="assets/api.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+    requireAuth();
+    renderNavbar('inventory');
+
+    let gamesData = [];
+
+    async function loadInventoryPage() {
+      try {
+        const res = await apiRequest('api/inventory');
+        gamesData = res.games || [];
+        renderGames();
+        renderLogs(res.logs || []);
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function renderGames() {
+      const kw = document.getElementById('inventory-search-input').value.trim().toLowerCase();
+      const ul = document.getElementById('boardgame-list-ul');
+      const sel = document.getElementById('tx-game-select');
+      const prevSel = sel.value;
+
+      ul.innerHTML = '';
+      sel.innerHTML = '';
+      const lowList = [];
+
+      gamesData.forEach(g => {
+        if (Number(g.stock) <= 2) lowList.push(`${g.name} (剩 ${g.stock} 套)`);
+        sel.innerHTML += `<option value="${g.id}">${g.name}</option>`;
+
+        if (kw && !g.name.toLowerCase().includes(kw) && !g.id.toLowerCase().includes(kw)) return;
+
+        const li = document.createElement('li');
+        li.innerHTML = `<span><strong>${g.name}</strong></span><span class="badge ${Number(g.stock) <= 2 ? 'badge-danger' : 'badge-success'}">庫存：${g.stock}</span>`;
+        li.onclick = () => {
+          document.getElementById('inventory-search-input').value = g.name;
+          document.getElementById('inventory-search-result').innerHTML =
+            `<strong>[${g.id}] ${g.name}</strong> — 目前總庫存：<strong>${g.stock} 套</strong>`;
+        };
+        ul.appendChild(li);
+      });
+
+      if (prevSel) sel.value = prevSel;
+      document.getElementById('low-stock-alert-text').textContent = lowList.length ? lowList.join('、') : '目前所有桌遊庫存充足！';
+    }
+
+    function renderLogs(logs) {
+      const tbody = document.getElementById('tx-history-tbody');
+      if (logs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">尚無庫存異動紀錄</td></tr>`;
+        return;
+      }
+      const badgeMap = {
+        in: '<span class="badge badge-success">進貨</span>',
+        sell: '<span class="badge badge-warning">售出</span>',
+        scrap: '<span class="badge badge-danger">報廢</span>'
+      };
+      tbody.innerHTML = logs.map(log => {
+        const delta = Number(log.quantity_change) > 0 ? `+${log.quantity_change}` : `${log.quantity_change}`;
+        return `
+          <tr>
+            <td>${log.created_at || ''}</td>
+            <td>${badgeMap[log.action_type] || log.action_type}</td>
+            <td>${log.game_name}</td>
+            <td>${delta}</td>
+            <td><strong>${log.stock_after}</strong></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('stock-log-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await apiRequest('api/inventory', {
+          method: 'POST',
+          body: JSON.stringify({
+            type: document.getElementById('tx-type').value,
+            game_id: document.getElementById('tx-game-select').value,
+            qty: Number(document.getElementById('tx-qty').value)
+          })
+        });
+        await loadInventoryPage();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    loadInventoryPage();
+  </script>
+</body>
+</html>
