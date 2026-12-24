@@ -1,0 +1,114 @@
+/* 比較清單與模式切換共用頁面，長表格與圖表各自捲動。 */
+.memberHit{display:grid;gap:0;border:1px solid #dce5ef;border-radius:9px;overflow:hidden}
+#hits .memberHit button{margin:0;width:100%;border:0;border-radius:0}
+#hits .addCompare,#profile .addCompare{color:#1d55ba;background:#eef5ff}
+#hits .addCompare{padding:5px 10px;text-align:center;border-top:1px solid #dfeaf9}
+#hits .addCompare:hover,#profile .addCompare:hover{background:#e1edff}
+#hits .addCompare:disabled,#profile .addCompare:disabled{color:#65758a;background:#f1f5f9}
+.memberHit button:focus-visible{outline-offset:-3px}
+#selection{padding:16px 18px;margin-bottom:16px}
+.selectionTop,#selectedMembers,.selectedChip,.memberLabel,#compareTabs,.compareMeasures,.compareLegend,.compareLegend>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.selectionTop h2{display:flex;align-items:center;gap:8px;font-size:15px}
+#selectedCount{border-radius:20px;background:#eaf1ff;color:#2459bd;padding:2px 9px;font-size:13px}
+#selectedMembers{flex:1 1 48%;min-width:0}
+#selection button,#compareTabs button,.compareMeasures button{font-size:13px;padding:7px 12px}
+#startComparison{background:#245eda;color:white;border-color:#245eda}
+#startComparison:disabled{color:#64748b;border-color:#e2e8f0;background:#f1f5f9}
+#selectionHint:not(:empty){margin-top:9px;color:#53647b}
+.selectedChip{max-width:100%;background:#f6f9fd;border:1px solid #dce5f2;padding:4px 5px 4px 10px;border-radius:9px;gap:5px}
+.memberLabel{display:inline-flex;max-width:100%;min-width:0;gap:6px;flex-wrap:nowrap;text-align:left;font-weight:600;vertical-align:middle}
+.memberLabel span{overflow-wrap:anywhere;min-width:0}
+.compareDot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+#selectedMembers button{padding:0;width:24px;height:24px;background:transparent;border:none;color:#54677f;font-size:18px;line-height:1}
+#selectedMembers button:hover{color:#922d2a;background:#ffe8e5}
+#compareTabs{margin:0 0 14px}
+#compareTabs button[aria-pressed=true]{background:#e5efff;border-color:#85aff8;color:#184daf}
+#comparisonView{min-width:0}
+#comparisonView .brief{margin-top:0;align-items:baseline}
+#comparisonView .brief h2:before{content:"";width:4px;height:17px;background:#2563eb;border-radius:4px}
+.compareWarning{padding:13px 17px;background:#fff7e8;border:1px solid #f4d19b;border-radius:12px;margin-bottom:14px;overflow-wrap:anywhere}
+.compareWarning h2,.compareWarning p{color:#793807;font-size:14px}
+.compareWarning h2{margin-bottom:4px}
+.compareMeasures{margin:16px 0 12px}
+.compareMeasures [aria-pressed=true]{background:#245eda;color:white;border-color:#245eda}
+.compareLegend{margin-bottom:12px;align-items:stretch}
+.compareLegend>div{padding:10px 13px;background:white;flex:1 1 145px;min-width:0;border-radius:10px;border:1px solid #dce5ef;gap:6px}
+.compareLegend b{width:100%;font-size:19px;line-height:1.4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.compareLegend small{font-size:12px;color:#65758a}
+.comparePlots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px}
+.comparePlots .plot p{display:grid;place-content:center;height:100%;background:#f8fafc}
+.matrixCard{margin-top:16px;padding:17px 19px}
+.matrixScroll{max-width:100%;overflow:auto;margin-top:12px;border:1px solid #dee6f0;border-radius:9px}
+.matrixScroll:focus-visible{outline:2px solid #2563eb}
+.matrixScroll table{border-collapse:separate;border-spacing:0;margin:0;width:100%;font-variant-numeric:tabular-nums}
+.matrixScroll td,.matrixScroll th{min-width:136px;padding:12px 13px;white-space:normal;line-height:1.5;vertical-align:middle}
+.matrixScroll th:first-child{position:sticky;left:0;z-index:2;min-width:122px;width:13%;text-align:left;background:#f4f7fb;box-shadow:2px 0 #dbe4ef}
+.matrixScroll tbody th{background:#f8fafd;color:#3c506a;font-weight:600}
+.matrixScroll .peak{background:#edf5ff;color:#1c4f9b;font-weight:700}
+.matrixScroll small{display:block;font-size:12px;color:#546780}
+.matrixScroll .memberMean{background:#f5f8fc;font-weight:600}
+.matrixScroll .preferenceCell{text-align:left;min-width:174px;overflow-wrap:anywhere;vertical-align:top}
+.preferenceCell div+div{border-top:1px solid #eef2f7;margin-top:6px;padding-top:6px}
+.matrixCard p,.compareNotes{margin-top:10px}
+@media(max-width:1150px){.comparePlots{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){
+    #selectedMembers{order:3;flex-basis:100%}
+    #selection,.matrixCard,.comparePlots article{padding:13px}
+    .compareLegend>div{flex-basis:128px}
+    #compareTabs,.compareMeasures{gap:5px}
+    #compareTabs button,.compareMeasures button,#selection button{padding:7px 9px}
+    .matrixScroll thead{position:static;clip-path:none;width:auto;height:auto;overflow:visible}
+    .matrixScroll tr{display:table-row}
+    .matrixScroll td,.matrixScroll th,.matrixScroll td:first-child{display:table-cell;min-width:130px;font-size:13px;text-align:right;padding:10px 8px}
+    .matrixScroll th:first-child{min-width:91px;width:91px;text-align:left}
+    .matrixScroll td:not(:first-child):before{content:none}
+    .matrixScroll .preferenceCell{text-align:left}
+    .comparePlots .plot{height:210px}
+}
+.timePicker,.lineChoices,.lineChoices button{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.timePicker,.lineChoices{margin-top:12px;font-size:13px;color:#475569}
+.timePicker select,.lineChoices button{font-size:13px;padding:6px 10px}
+.timePicker small{flex:1 1 115px;min-width:0}
+.lineChoices button{min-height:38px;max-width:100%;border-radius:18px}
+.lineChoices button[aria-pressed=false]{background:#f1f5f9;color:#526175;border-style:dashed}
+.lineChoices [aria-pressed=false] .memberLabel{text-decoration:line-through}
+.lineChoices button:last-child{color:#2054a6}
+.lineChoices button:disabled{color:#64748b;cursor:default}
+.lineNote:not(:empty),.scrollHint{display:block;margin-top:7px;color:#455f86;font-size:13px}
+.chartScroll{overflow-x:auto;max-width:100%}
+.comparePlots article{min-width:0}
+.plotEmpty,.metricStatus{margin:10px 0;padding:12px;background:#eef5ff;color:#284978;border-radius:9px;overflow-wrap:anywhere}
+.plotEmpty{display:grid;place-items:center;min-height:150px;text-align:center}
+.matrixScroll{isolation:isolate;overflow-wrap:anywhere;container-type:inline-size}
+.matrixScroll td,.matrixScroll th{max-width:225px}
+.matrixScroll th:first-child{background-clip:border-box}
+.matrixScroll .memberLabel{max-width:190px}
+.matrixScroll .preferenceCell{min-width:150px}
+@media(min-width:1221px){
+    .matrixScroll td,.matrixScroll th{padding:11px 8px;min-width:124px}
+    .matrixScroll .preferenceCell{min-width:144px}
+}
+/* 窄螢幕的可見區只放完整欄位，最後一欄也可貼齊固定欄。 */
+@media(max-width:800px){
+    .matrixScroll{scroll-snap-type:x mandatory;scroll-padding-left:91px}
+    .matrixScroll th:not(:first-child){scroll-snap-align:start}
+    @container (max-width:620px){
+        .matrixScroll th:first-child{width:91px;min-width:91px;max-width:91px}
+        .matrixScroll :is(td,th:not(:first-child)){
+            min-width:calc((100cqw - 91px) / 3);
+            max-width:calc((100cqw - 91px) / 3);
+        }
+    }
+    @container (max-width:500px){
+        .matrixScroll :is(td,th:not(:first-child)){
+            min-width:calc((100cqw - 91px) / 2);
+            max-width:calc((100cqw - 91px) / 2);
+        }
+    }
+    @container (max-width:354px){
+        .matrixScroll :is(td,th:not(:first-child)){
+            min-width:calc(100cqw - 91px);
+            max-width:calc(100cqw - 91px);
+        }
+    }
+}

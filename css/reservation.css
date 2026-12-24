@@ -1,0 +1,2333 @@
+/* =========================
+   預約頁面整體版型
+========================= */
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.reservation-main {
+    flex: 1;
+    padding-top: 40px;
+    padding-bottom: 64px;
+}
+
+/* =========================
+   頁面標題
+========================= */
+
+.page-heading {
+    margin-bottom: 32px;
+}
+
+.page-heading h1 {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.page-heading p {
+    font-size: 16px;
+    color: var(--color-muted);
+}
+
+/* =========================
+   預約步驟進度條
+========================= */
+
+.booking-steps {
+    display: flex;
+    list-style: none;
+
+    margin-bottom: 40px;
+    padding: 24px;
+
+    background-color: var(--color-white);
+    border-radius: var(--radius-large);
+}
+
+.booking-step {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+/* 步驟之間的連接線 */
+.booking-step:not(:last-child)::after {
+    content: "";
+
+    position: absolute;
+    top: 21px;
+    left: calc(50% + 28px);
+
+    width: calc(100% - 56px);
+    height: 2px;
+
+    background-color: #DEDAD2;
+}
+
+/* 步驟圓形 */
+.step-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+
+    background-color: #E8E3DA;
+    border-radius: 50%;
+
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-muted);
+}
+
+.step-label {
+    font-size: 15px;
+    color: var(--color-muted);
+    text-align: center;
+}
+
+/* 目前所在步驟 */
+.booking-step.active .step-number {
+    background-color: var(--color-peach);
+    color: var(--color-text);
+}
+
+.booking-step.active .step-label {
+    color: var(--color-text);
+    font-weight: 700;
+}
+
+/* 已經完成的步驟 */
+.booking-step.completed .step-number {
+    background-color: var(--color-olive);
+    color: var(--color-text);
+}
+
+.booking-step.completed::after {
+    background-color: var(--color-olive);
+}
+
+.booking-step.completed .step-label {
+    color: var(--color-text);
+}
+
+/* =========================
+   預約雙欄版面
+========================= */
+
+.booking-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+}
+
+.booking-content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+/* =========================
+   共用白色面板
+========================= */
+
+.booking-panel,
+.booking-summary {
+    padding: 28px;
+
+    background-color: var(--color-white);
+    border-radius: var(--radius-large);
+}
+
+.panel-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.panel-description {
+    font-size: 14px;
+    color: var(--color-muted);
+    margin-bottom: 20px;
+}
+
+/* =========================
+   遊玩資訊表單
+========================= */
+
+.booking-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+/* =========================
+   場地卡片
+========================= */
+
+.venue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.venue-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+
+    padding: 16px;
+
+    background-color: var(--color-white);
+    border: 2px solid #E5E0D8;
+    border-radius: var(--radius-medium);
+
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+/* 滑鼠移入 */
+.venue-card:hover {
+    border-color: var(--color-forest);
+}
+
+/* 已選取的場地 */
+.venue-card:has(input:checked) {
+    background-color: #F0F6EE;
+    border-color: var(--color-forest);
+}
+
+/* 鍵盤操作時的外框 */
+.venue-card:focus-within {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 3px;
+}
+
+/* =========================
+   場地圖片占位區
+========================= */
+
+.venue-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 120px;
+    height: 100px;
+    flex-shrink: 0;
+
+    border-radius: var(--radius-medium);
+
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.venue-yellow {
+    background-color: var(--color-peach);
+}
+
+.venue-blue {
+    background-color: var(--color-blue);
+}
+
+.venue-green {
+    background-color: var(--color-olive);
+    color: var(--color-text);
+}
+
+/* =========================
+   場地資訊
+========================= */
+
+.venue-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.venue-info h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.venue-info p {
+    font-size: 14px;
+    color: var(--color-muted);
+    margin-bottom: 8px;
+}
+
+.venue-price {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* 單選按鈕 */
+.venue-card input[type="radio"] {
+    width: 20px;
+    height: 20px;
+
+    flex-shrink: 0;
+    accent-color: var(--color-text);
+    cursor: pointer;
+}
+
+/* =========================
+   預約摘要
+========================= */
+
+.booking-summary {
+    position: sticky;
+    top: 24px;
+    min-width: 0;
+}
+
+.summary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+
+    font-size: 15px;
+}
+
+.summary-row dt {
+    font-weight: 500;
+    color: var(--color-muted);
+    flex-shrink: 0;
+}
+
+.summary-row dd {
+    font-weight: 500;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.pending-text {
+    color: var(--color-muted);
+}
+
+/* =========================
+   預約費用
+========================= */
+
+.summary-total {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    margin-top: 24px;
+    padding-top: 24px;
+
+    border-top: 1px solid #E5E0D8;
+}
+
+.summary-total span {
+    font-size: 14px;
+    color: var(--color-muted);
+}
+
+.summary-total strong {
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.summary-total p {
+    font-size: 13px;
+    color: var(--color-muted);
+}
+
+/* =========================
+   預約下一步按鈕
+========================= */
+
+.booking-summary .primary-btn {
+    width: 100%;
+    margin-top: 24px;
+    font-size: 16px;
+    white-space: normal;
+}
+
+.summary-note {
+    margin-top: 12px;
+
+    font-size: 13px;
+    color: var(--color-muted);
+    text-align: center;
+}
+
+/* =========================
+   RWD 平板版
+========================= */
+
+@media (max-width: 1023px) {
+
+    .booking-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .booking-summary {
+        position: static;
+    }
+
+    .booking-panel,
+    .booking-summary {
+        padding: 24px;
+    }
+}
+
+/* =========================
+   RWD 手機版
+========================= */
+
+@media (max-width: 767px) {
+
+    .reservation-main {
+        padding-top: 24px;
+        padding-bottom: 32px;
+    }
+
+    .page-heading {
+        margin-bottom: 24px;
+    }
+
+    .page-heading p {
+        font-size: 14px;
+    }
+
+    /* 縮小預約進度條 */
+    .booking-steps {
+        padding: 16px 8px;
+        margin-bottom: 24px;
+    }
+
+    .step-number {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+
+    .step-label {
+        font-size: 12px;
+    }
+
+    .booking-step:not(:last-child)::after {
+        top: 15px;
+        left: calc(50% + 20px);
+        width: calc(100% - 40px);
+    }
+
+    /* 面板 */
+    .booking-panel,
+    .booking-summary {
+        padding: 20px;
+    }
+
+    .panel-title {
+        font-size: 20px;
+        margin-bottom: 16px;
+    }
+
+    /* 表單改為單欄 */
+    .booking-fields {
+        grid-template-columns: 1fr;
+    }
+
+    /* 縮小場地卡片 */
+    .venue-card {
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .venue-image {
+        width: 72px;
+        height: 72px;
+        font-size: 12px;
+    }
+
+    .venue-info h3 {
+        font-size: 17px;
+    }
+
+    .venue-price {
+        font-size: 14px;
+    }
+
+    .summary-total strong {
+        font-size: 28px;
+    }
+}
+
+/* =========================
+   小尺寸手機
+========================= */
+
+@media (max-width: 380px) {
+
+    .venue-image {
+        display: none;
+    }
+
+    .booking-panel,
+    .booking-summary {
+        padding: 16px;
+    }
+}
+
+/* =========================
+   桌遊搜尋框
+========================= */
+
+.game-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 0 16px;
+    margin-bottom: 20px;
+
+    background-color: var(--color-background);
+    border: 1px solid #DEDAD2;
+    border-radius: var(--radius-medium);
+}
+
+.game-search svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+
+    color: var(--color-muted);
+}
+
+.game-search input {
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+
+    background: transparent;
+    border: none;
+    outline: none;
+
+    color: var(--color-text);
+}
+
+.game-search:focus-within {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 2px;
+}
+
+/* =========================
+   桌遊分類選單
+========================= */
+
+.game-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-bottom: 24px;
+}
+
+.filter-option {
+    position: relative;
+    cursor: pointer;
+}
+
+/* 隱藏原本的單選圓圈 */
+.filter-option input {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+/* 分類按鈕外觀 */
+.filter-option span {
+    display: block;
+
+    padding: 8px 16px;
+
+    background-color: var(--color-background);
+    border: 1px solid #DEDAD2;
+    border-radius: 30px;
+
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 500;
+
+    transition: background-color 0.2s,
+                color 0.2s;
+}
+
+/* 滑鼠移入 */
+.filter-option:hover span {
+    border-color: var(--color-text);
+}
+
+/* 已選取的分類 */
+.filter-option input:checked + span {
+    background-color: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-white);
+}
+
+/* 鍵盤操作 */
+.filter-option input:focus-visible + span {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 3px;
+}
+
+/* =========================
+   桌遊列表
+========================= */
+
+.game-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+/* =========================
+   桌遊卡片
+========================= */
+
+.game-card {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    padding: 12px;
+
+    background-color: var(--color-white);
+    border: 2px solid #E5E0D8;
+    border-radius: var(--radius-large);
+
+    cursor: default;
+}
+
+.game-card[hidden] {
+    display: none;
+}
+
+.game-card:hover {
+    border-color: var(--color-forest);
+}
+
+/* 已選取桌遊 */
+.game-card:has(input:checked) {
+    background-color: #F0F6EE;
+    border-color: var(--color-forest);
+}
+
+/* 鍵盤操作 */
+.game-card:focus-within {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 3px;
+}
+
+/* =========================
+   桌遊圖片占位區
+========================= */
+
+.game-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    aspect-ratio: 4 / 3;
+
+    border-radius: var(--radius-small);
+
+    font-size: clamp(18px, 2vw, 26px);
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-align: center;
+    padding: 12px;
+    overflow-wrap: anywhere;
+}
+
+.game-yellow {
+    background-color: var(--color-peach);
+}
+
+.game-blue {
+    background-color: var(--color-blue);
+}
+
+.game-green {
+    background-color: var(--color-olive);
+    color: var(--color-text);
+}
+
+.game-red {
+    background-color: var(--color-gold);
+}
+
+/* =========================
+   桌遊資訊
+========================= */
+
+.game-info {
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+
+    padding: 16px 4px 4px;
+}
+
+/* 分類標籤 */
+.game-tag {
+    display: inline-block;
+
+    padding: 4px 10px;
+
+    background-color: #F0ECE4;
+    border-radius: 20px;
+
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* 桌遊名稱 */
+.game-name {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+/* 遊玩人數及時間 */
+.game-meta {
+    font-size: 13px;
+    color: var(--color-muted);
+}
+
+/* 桌遊簡介 */
+.game-description {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-muted);
+}
+
+/* =========================
+   卡片底部價格及勾選框
+========================= */
+
+.game-card-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    width: 100%;
+    margin-top: auto;
+    padding-top: 16px;
+}
+
+.game-card-bottom strong {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.game-card-bottom input {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+
+    accent-color: var(--color-text);
+    cursor: pointer;
+}
+
+/* =========================
+   已選擇的桌遊
+========================= */
+
+.selected-games {
+    margin-top: 24px;
+    padding-top: 20px;
+
+    border-top: 1px solid #E5E0D8;
+}
+
+.selected-games h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+.selected-game-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px;
+
+    background-color: var(--color-background);
+    border-radius: var(--radius-small);
+
+    font-size: 14px;
+}
+
+.selected-game-row + .selected-game-row {
+    margin-top: 8px;
+}
+
+.selected-game-row strong {
+    flex-shrink: 0;
+}
+
+/* =========================
+   預約費用明細
+========================= */
+
+.booking-cost {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    margin-top: 24px;
+    padding-top: 20px;
+
+    border-top: 1px solid #E5E0D8;
+}
+
+.booking-cost .summary-row {
+    font-weight: 500;
+}
+
+.booking-cost .summary-row span:first-child {
+    color: var(--color-muted);
+}
+
+.booking-summary .secondary-btn {
+    width: 100%;
+    margin-top: 12px;
+}
+
+/* =========================
+   桌遊列表 RWD 平板版
+========================= */
+
+@media (max-width: 1023px) {
+
+    .game-list {
+        gap: 16px;
+    }
+}
+
+/* =========================
+   桌遊列表 RWD 手機版
+========================= */
+
+@media (max-width: 767px) {
+
+    .game-list {
+        gap: 12px;
+    }
+
+    .game-card {
+        border-radius: var(--radius-medium);
+        padding: 8px;
+    }
+
+    .game-info {
+        padding: 12px 2px 4px;
+        gap: 6px;
+    }
+
+    .game-name {
+        font-size: 18px;
+    }
+
+    .game-meta {
+        font-size: 12px;
+    }
+
+    .game-tag {
+        font-size: 11px;
+        padding: 4px 8px;
+    }
+
+    /* 手機版隱藏較長的桌遊簡介 */
+    .game-description {
+        display: none;
+    }
+
+    .game-card-bottom {
+        padding-top: 12px;
+        gap: 6px;
+    }
+
+    .game-card-bottom strong {
+        font-size: 16px;
+    }
+
+    .game-image {
+        font-size: 14px;
+        letter-spacing: 0;
+    }
+
+    .game-filters {
+        gap: 8px;
+    }
+
+    .filter-option span {
+        font-size: 12px;
+        padding: 6px 12px;
+    }
+}
+
+/* =========================
+   小尺寸手機版
+========================= */
+
+@media (max-width: 380px) {
+
+    .game-list {
+        grid-template-columns: 1fr;
+    }
+
+    .game-card {
+        padding: 12px;
+    }
+
+    .game-image {
+        aspect-ratio: 16 / 9;
+        font-size: 20px;
+    }
+}
+
+/* =========================
+   桌遊卡片操作按鈕
+========================= */
+
+.game-select {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.game-detail-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px 12px;
+
+    background-color: transparent;
+    color: var(--color-text);
+
+    border: 1px solid var(--color-text);
+    border-radius: var(--radius-small);
+
+    font-size: 14px;
+    font-weight: 500;
+
+    transition: background-color 0.2s;
+}
+
+.game-detail-btn:hover {
+    background-color: #F0ECE4;
+}
+
+@media (max-width: 767px) {
+    .game-select {
+        font-size: 12px;
+    }
+
+    .game-card-bottom {
+        flex-wrap: wrap;
+    }
+}
+
+/* =========================
+   桌遊詳情浮動視窗
+========================= */
+
+.game-detail-modal {
+    position: fixed;
+    inset: 0;
+    width: 90vw;
+    max-width: 1100px;
+    height: 90dvh;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    background-color: var(--color-white);
+    color: var(--color-text);
+    border: none;
+    border-radius: var(--radius-extra-large);
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.game-detail-modal:popover-open {
+    display: flex;
+    flex-direction: column;
+}
+
+.game-detail-modal::backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* 禁止背景捲動，暫時隱藏網站頁尾 */
+body:has(.game-detail-modal:popover-open) {
+    overflow: hidden;
+}
+
+body:has(.game-detail-modal:popover-open) .footer {
+    visibility: hidden;
+}
+
+/* 詳情視窗右上角關閉按鈕 */
+.modal-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background-color: rgba(0, 0, 0, 0.5);
+    color: var(--color-white);
+    border: none;
+    border-radius: 50%;
+    font-size: 30px;
+    line-height: 1;
+}
+
+.modal-close:hover {
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+/* 視窗可捲動內容 */
+.detail-content {
+    flex: 1;
+    min-height: 0;
+    padding: 0 40px 40px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* =========================
+   封面照片輪播
+========================= */
+
+.detail-cover {
+    position: relative;
+    margin: 0 -40px 16px;
+    height: 360px;
+    overflow: hidden;
+    background-color: var(--color-peach);
+}
+
+.game-detail-modal:not(.has-photos) .detail-cover {
+    height: 235px;
+    background:
+        radial-gradient(circle at 74% 18%, #ffe0bc 0 42px, transparent 43px),
+        radial-gradient(circle at 94% 103%, #a4ccc4 0 115px, transparent 116px),
+        linear-gradient(120deg, #344c35, #658354);
+}
+
+.game-detail-modal:not(.has-photos) .detail-cover > :not(.cover-heading) {
+    display: none;
+}
+
+.game-detail-modal .detail-section p {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.game-detail-modal .cover-heading {
+    right: 20px;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+    .game-detail-modal .cover-heading h2 { font-size: 26px; }
+    .game-detail-modal .cover-heading p { letter-spacing: 1px; }
+}
+
+.cover-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    overflow: hidden;
+    cursor: zoom-in;
+}
+
+.carousel-track {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.5s ease-in-out;
+}
+
+.carousel-track img {
+    display: block;
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: 100%;
+    object-fit: contain;
+    user-select: none;
+}
+
+/* 封面漸層遮罩 */
+.detail-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.05) 0%,
+        rgba(0, 0, 0, 0) 30%,
+        rgba(0, 0, 0, 0.75) 100%
+    );
+    pointer-events: none;
+}
+
+/* 封面標題文字 */
+.cover-heading {
+    position: absolute;
+    left: 40px;
+    bottom: 44px;
+    z-index: 1;
+    color: var(--color-white);
+    pointer-events: none;
+}
+
+.cover-heading .game-tag {
+    background-color: var(--color-peach);
+    color: var(--color-text);
+    font-size: 14px;
+    padding: 5px 14px;
+}
+
+.cover-heading h2 {
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 1.3;
+    margin-top: 8px;
+}
+
+.cover-heading p {
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 4px;
+}
+
+/* =========================
+   輪播切換箭頭
+========================= */
+
+.carousel-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+
+    z-index: 3;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    background-color: rgba(0, 0, 0, 0.45);
+    color: white;
+
+    border: none;
+    border-radius: 50%;
+
+    font-size: 20px;
+}
+
+.carousel-prev {
+    left: 16px;
+}
+
+.carousel-next {
+    right: 16px;
+}
+
+.carousel-arrow:hover {
+    background-color: rgba(0, 0, 0, 0.75);
+}
+
+/* =========================
+   輪播位置圓點
+========================= */
+
+.carousel-dots {
+    position: absolute;
+
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    z-index: 3;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.carousel-dot {
+    width: 8px;
+    height: 8px;
+
+    padding: 0;
+    border: none;
+    border-radius: 20px;
+
+    background-color: rgba(255, 255, 255, 0.5);
+
+    transition: width 0.3s,
+                background-color 0.3s;
+}
+
+/* 目前顯示的照片 */
+.carousel-dot.active {
+    width: 24px;
+    background-color: white;
+}
+
+/* =========================
+   輪播暫停按鈕
+========================= */
+
+.carousel-pause {
+    position: absolute;
+
+    right: 20px;
+    bottom: 16px;
+
+    z-index: 3;
+
+    width: 34px;
+    height: 34px;
+
+    background-color: rgba(0, 0, 0, 0.45);
+    color: white;
+
+    border: none;
+    border-radius: 50%;
+
+    font-size: 14px;
+}
+
+.carousel-pause:hover {
+    background-color: rgba(0, 0, 0, 0.75);
+}
+
+/* =========================
+   桌遊基本資訊
+========================= */
+
+.detail-specs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+
+    margin-bottom: 32px;
+}
+
+.detail-spec {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    padding: 18px 12px;
+
+    background-color: var(--color-background);
+    border-radius: var(--radius-medium);
+
+    text-align: center;
+}
+
+.detail-spec span {
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+.detail-spec strong {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* =========================
+   詳細介紹文字
+========================= */
+
+.detail-section {
+    margin-bottom: 28px;
+}
+
+.detail-section h3 {
+    font-size: 22px;
+    font-weight: 700;
+
+    padding-left: 12px;
+    margin-bottom: 16px;
+
+    border-left: 5px solid var(--color-peach);
+}
+
+.detail-section p {
+    font-size: 16px;
+    line-height: 1.9;
+
+    margin-bottom: 12px;
+}
+
+.detail-section ol {
+    padding-left: 24px;
+
+    font-size: 16px;
+    line-height: 2;
+}
+
+/* =========================
+   全螢幕照片相簿
+========================= */
+
+.gallery-lightbox {
+    position: fixed;
+    inset: 0;
+
+    width: 100vw;
+    height: 100dvh;
+
+    max-width: none;
+    max-height: none;
+
+    margin: 0;
+    padding: 16px 24px;
+
+    background-color: var(--color-text);
+    color: white;
+
+    border: none;
+    overflow: hidden;
+}
+
+.gallery-lightbox:popover-open {
+    display: grid;
+
+    grid-template-rows:
+        auto
+        minmax(0, 1fr)
+        auto
+        auto;
+
+    gap: 16px;
+}
+
+.gallery-lightbox::backdrop {
+    background-color: var(--color-text);
+}
+
+/* =========================
+   相簿頂部
+========================= */
+
+.lightbox-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.lightbox-counter {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.gallery-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+
+    background-color: #333333;
+    color: white;
+
+    border: none;
+    border-radius: 50%;
+
+    font-size: 30px;
+    line-height: 1;
+}
+
+.gallery-close:hover {
+    background-color: #555555;
+}
+
+/* =========================
+   相簿照片顯示區
+========================= */
+
+.lightbox-viewer {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow: hidden;
+
+    /* 保留垂直操作及雙指縮放，
+       水平手勢交由照片切換處理 */
+    touch-action: pan-y pinch-zoom;
+}
+
+.lightbox-image {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* =========================
+   相簿左右箭頭
+========================= */
+
+.lightbox-arrow {
+    position: absolute;
+
+    top: 50%;
+    transform: translateY(-50%);
+
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+
+    background-color: rgba(60, 60, 60, 0.8);
+    color: white;
+
+    border: none;
+    border-radius: 50%;
+
+    font-size: 24px;
+}
+
+.lightbox-prev {
+    left: 12px;
+}
+
+.lightbox-next {
+    right: 12px;
+}
+
+.lightbox-arrow:hover {
+    background-color: var(--color-muted);
+}
+
+.lightbox-caption {
+    font-size: 14px;
+    color: #DDDDDD;
+    text-align: center;
+}
+
+/* =========================
+   相簿下方縮圖
+========================= */
+
+.lightbox-thumbnails {
+    display: flex;
+    justify-content: safe center;
+    gap: 10px;
+
+    padding: 4px;
+
+    overflow-x: auto;
+}
+
+.lightbox-thumbnail {
+    flex-shrink: 0;
+
+    width: 84px;
+    height: 64px;
+
+    padding: 3px;
+
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 8px;
+
+    opacity: 0.5;
+
+    transition: opacity 0.2s,
+                border-color 0.2s;
+}
+
+.lightbox-thumbnail img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.lightbox-thumbnail.active {
+    border-color: white;
+    opacity: 1;
+}
+
+.lightbox-thumbnail:hover {
+    opacity: 1;
+}
+
+/* =========================
+   桌遊詳情與相簿 RWD 平板版
+========================= */
+
+@media (max-width: 1023px) {
+    .detail-content {
+        padding: 0 28px 28px;
+    }
+
+    .detail-cover {
+        margin: 0 -28px 12px;
+        height: 300px;
+    }
+
+    .cover-heading {
+        left: 28px;
+        /* 原有效設定為 44px，保留與圓點的距離 */
+        bottom: 44px;
+    }
+
+    .cover-heading h2 {
+        font-size: 40px;
+    }
+
+    .detail-specs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* =========================
+   桌遊詳情與相簿 RWD 手機版
+========================= */
+
+@media (max-width: 767px) {
+    .game-detail-modal {
+        width: 96vw;
+        height: 96dvh;
+        border-radius: var(--radius-large);
+    }
+
+    .modal-close {
+        top: 12px;
+        right: 12px;
+        width: 36px;
+        height: 36px;
+        font-size: 26px;
+    }
+
+    .detail-content {
+        padding: 0 16px 24px;
+    }
+
+    .detail-cover {
+        margin: 0 -16px 10px;
+        height: 240px;
+    }
+
+    .cover-heading {
+        left: 20px;
+        bottom: 40px;
+    }
+
+    .cover-heading h2 {
+        font-size: 32px;
+    }
+
+    .cover-heading p {
+        font-size: 14px;
+        letter-spacing: 3px;
+    }
+
+    .cover-heading .game-tag {
+        font-size: 12px;
+        padding: 4px 10px;
+    }
+
+    .detail-specs {
+        gap: 8px;
+    }
+
+    .detail-spec {
+        padding: 14px 8px;
+    }
+
+    .detail-spec strong {
+        font-size: 14px;
+    }
+
+    .detail-section h3 {
+        font-size: 20px;
+    }
+
+    .detail-section p,
+    .detail-section ol {
+        font-size: 14px;
+    }
+
+    /* 封面左右箭頭 */
+    .carousel-arrow {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+    }
+
+    .carousel-prev {
+        left: 8px;
+    }
+
+    .carousel-next {
+        right: 8px;
+    }
+
+    /* 封面文字 */
+    .cover-heading {
+        bottom: 40px;
+    }
+
+    /* 輪播圓點 */
+    .carousel-dots {
+        bottom: 12px;
+        gap: 7px;
+    }
+
+    .carousel-dot {
+        width: 6px;
+        height: 6px;
+    }
+
+    .carousel-dot.active {
+        width: 18px;
+    }
+
+    /* 暫停按鈕 */
+    .carousel-pause {
+        right: 12px;
+        bottom: 12px;
+
+        width: 28px;
+        height: 28px;
+
+        font-size: 12px;
+    }
+
+    /* 全螢幕相簿 */
+    .gallery-lightbox {
+        padding: 12px;
+    }
+
+    .gallery-lightbox:popover-open {
+        gap: 12px;
+    }
+
+    .lightbox-arrow {
+        width: 36px;
+        height: 36px;
+        font-size: 18px;
+    }
+
+    .lightbox-prev {
+        left: 4px;
+    }
+
+    .lightbox-next {
+        right: 4px;
+    }
+
+    .lightbox-thumbnail {
+        width: 56px;
+        height: 48px;
+    }
+
+    .lightbox-thumbnails {
+        gap: 6px;
+    }
+}
+
+/* 減少動態效果 */
+@media (prefers-reduced-motion: reduce) {
+    .carousel-track {
+        transition: none;
+    }
+}
+
+/* =========================
+   確認資訊－區塊標題
+========================= */
+
+.confirm-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    margin-bottom: 24px;
+}
+
+.confirm-panel-header .panel-title {
+    margin-bottom: 0;
+}
+
+/* 修改按鈕 */
+.edit-btn {
+    flex-shrink: 0;
+
+    padding: 6px 16px;
+
+    background-color: transparent;
+    color: var(--color-text);
+
+    border: 1px solid #DEDAD2;
+    border-radius: var(--radius-small);
+
+    font-size: 14px;
+    font-weight: 500;
+
+    transition: background-color 0.2s;
+}
+
+.edit-btn:hover {
+    background-color: var(--color-background);
+}
+
+/* =========================
+   確認資訊－場地資訊
+========================= */
+
+.confirm-venue {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+
+    padding: 20px;
+
+    background-color: var(--color-background);
+    border-radius: var(--radius-medium);
+}
+
+.confirm-venue .venue-image {
+    width: 160px;
+    height: 160px;
+}
+
+.confirm-venue-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.confirm-venue-info h3 {
+    font-size: 22px;
+    font-weight: 700;
+
+    margin-bottom: 12px;
+}
+
+.confirm-details {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.confirm-details > div {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+
+    font-size: 14px;
+}
+
+.confirm-details dt {
+    flex-shrink: 0;
+    color: var(--color-muted);
+}
+
+.confirm-details dd {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+/* =========================
+   確認資訊－桌遊列表
+========================= */
+
+.confirm-game-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.confirm-game {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+
+    padding: 16px;
+
+    background-color: var(--color-background);
+    border-radius: var(--radius-medium);
+}
+
+.confirm-game-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 120px;
+    height: 120px;
+
+    flex-shrink: 0;
+
+    border-radius: var(--radius-small);
+
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.confirm-game-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.confirm-game-info h3 {
+    font-size: 20px;
+    font-weight: 700;
+
+    margin: 6px 0;
+}
+
+.confirm-game-info p {
+    color: var(--color-muted);
+    font-size: 13px;
+
+    margin-top: 4px;
+}
+
+.confirm-game-price {
+    flex-shrink: 0;
+
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* =========================
+   確認資訊－預約人表單
+========================= */
+
+.confirm-form {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+/* 占滿兩欄的欄位 */
+.confirm-full-width {
+    grid-column: 1 / -1;
+}
+
+/* 必填欄位標記 */
+.required-mark {
+    color: #A73522;
+}
+
+/* 備註輸入框 */
+.confirm-form textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+/* =========================
+   確認資訊－費用明細
+========================= */
+
+.confirm-cost-detail {
+    margin-top: -8px;
+
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+/* =========================
+   確認資訊－確認勾選框
+========================= */
+
+.confirm-agreement {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    margin-top: 24px;
+
+    font-size: 14px;
+    line-height: 1.6;
+
+    cursor: pointer;
+}
+
+.confirm-agreement input {
+    width: 18px;
+    height: 18px;
+
+    margin-top: 2px;
+
+    flex-shrink: 0;
+    accent-color: var(--color-text);
+
+    cursor: pointer;
+}
+
+.booking-summary .primary-btn:disabled {
+    background: #969b9b;
+    border-color: #969b9b;
+    color: #fff;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+/* =========================
+   確認資訊 RWD 平板版
+========================= */
+
+@media (max-width: 1023px) {
+
+    .confirm-venue .venue-image {
+        width: 140px;
+        height: 140px;
+    }
+}
+
+/* =========================
+   確認資訊 RWD 手機版
+========================= */
+
+@media (max-width: 767px) {
+
+    .confirm-panel-header {
+        margin-bottom: 16px;
+        gap: 12px;
+    }
+
+    .edit-btn {
+        padding: 5px 12px;
+        font-size: 12px;
+    }
+
+    /* 場地資訊 */
+    .confirm-venue {
+        gap: 16px;
+        padding: 12px;
+    }
+
+    .confirm-venue .venue-image {
+        width: 80px;
+        height: 100px;
+
+        font-size: 12px;
+    }
+
+    .confirm-venue-info h3 {
+        font-size: 17px;
+        margin-bottom: 8px;
+    }
+
+    .confirm-details {
+        gap: 6px;
+    }
+
+    .confirm-details > div {
+        gap: 8px;
+        font-size: 12px;
+        flex-wrap: wrap;
+    }
+
+    /* 已選擇桌遊 */
+    .confirm-game {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .confirm-game-image {
+        width: 76px;
+        height: 90px;
+
+        font-size: 10px;
+    }
+
+    .confirm-game-info h3 {
+        font-size: 16px;
+    }
+
+    .confirm-game-info p {
+        font-size: 12px;
+    }
+
+    .confirm-game-price {
+        font-size: 14px;
+    }
+
+    /* 預約人資訊改為單欄 */
+    .confirm-form {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .confirm-agreement {
+        font-size: 13px;
+    }
+}
+
+/* =========================
+   確認資訊 RWD 小尺寸手機
+========================= */
+
+@media (max-width: 380px) {
+
+    .confirm-venue {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .confirm-venue .venue-image {
+        display: flex;
+
+        width: 100%;
+        height: 80px;
+    }
+
+    .confirm-game {
+        flex-wrap: wrap;
+    }
+
+    .confirm-game-price {
+        width: 100%;
+        text-align: right;
+    }
+}
+
+/* =========================
+   預約成功－主要卡片
+========================= */
+
+.success-card {
+    width: 100%;
+    max-width: 720px;
+
+    margin: 0 auto;
+    padding: var(--success-padding);
+
+    background-color: var(--color-white);
+    border-radius: var(--success-radius);
+
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+}
+
+/* 全部完成的進度條 */
+.success-steps .step-number {
+    background-color: var(--color-olive);
+    color: var(--color-text);
+}
+
+.success-steps .step-label {
+    font-weight: 500;
+}
+
+/* =========================
+   預約成功－圖示及標題
+========================= */
+
+.success-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 16px;
+    margin-bottom: 32px;
+
+    text-align: center;
+}
+
+.success-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* 下方說明文字 */
+.success-heading p {
+    font-size: 16px;
+    color: var(--color-muted);
+}
+
+/* =========================
+   預約成功－預約編號
+========================= */
+
+.success-booking-id {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+
+    padding: 24px;
+    margin-bottom: 24px;
+
+    background-color: var(--color-background);
+    border-radius: var(--radius-medium);
+}
+
+.success-booking-id span {
+    font-size: 14px;
+    color: var(--color-muted);
+}
+
+.success-booking-id strong {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 2px;
+
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+/* =========================
+   預約成功－預約資訊
+========================= */
+
+.success-details {
+    padding: 24px;
+    margin-bottom: 24px;
+
+    border: 1px solid #E5E0D8;
+    border-radius: var(--radius-medium);
+}
+
+.success-details .panel-title {
+    font-size: 22px;
+    margin-bottom: 24px;
+}
+
+.success-details .summary-row dt {
+    color: var(--color-muted);
+}
+
+.success-details .summary-row dd {
+    color: var(--color-text);
+    font-weight: 500;
+}
+
+/* =========================
+   預約成功－總金額
+========================= */
+
+.success-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-top: 24px;
+    padding-top: 24px;
+
+    border-top: 1px solid #E5E0D8;
+}
+
+.success-total span {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.success-total strong {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+/* =========================
+   預約成功－貼心提醒
+========================= */
+
+.success-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 20px;
+    margin-bottom: 32px;
+
+    background-color: #E3F2FC;
+    border-radius: var(--radius-medium);
+}
+
+.success-notice svg {
+    width: 24px;
+    height: 24px;
+
+    flex-shrink: 0;
+    color: #305675;
+}
+
+.success-notice h3 {
+    font-size: 16px;
+    font-weight: 700;
+
+    margin-bottom: 6px;
+}
+
+.success-notice p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #555555;
+}
+
+/* =========================
+   預約成功－操作按鈕
+========================= */
+
+.success-actions {
+    display: flex;
+    gap: 16px;
+}
+
+.success-actions > :is(button, a) {
+    flex: 1;
+    min-width: 0;
+
+    min-height: 52px;
+
+    font-size: 16px;
+    white-space: normal;
+}
+
+/* =========================
+   預約成功 RWD 手機版
+========================= */
+
+@media (max-width: 767px) {
+
+    .success-heading {
+        gap: 8px;
+        margin-bottom: 24px;
+    }
+
+    .success-heading p {
+        font-size: 14px;
+    }
+
+    .success-booking-id {
+        padding: 20px 12px;
+        margin-bottom: 20px;
+    }
+
+    .success-booking-id strong {
+        font-size: 20px;
+        letter-spacing: 1px;
+    }
+
+    .success-details {
+        padding: 16px;
+        margin-bottom: 20px;
+    }
+
+    .success-details .panel-title {
+        font-size: 20px;
+        margin-bottom: 16px;
+    }
+
+    .summary-row {
+        font-size: 14px;
+    }
+
+    .success-total {
+        margin-top: 20px;
+        padding-top: 20px;
+    }
+
+    .success-total strong {
+        font-size: 24px;
+    }
+
+    .success-notice {
+        padding: 16px;
+        margin-bottom: 24px;
+    }
+
+    .success-notice p {
+        font-size: 13px;
+    }
+
+    /* 手機版按鈕垂直排列 */
+    .success-actions {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .success-actions > :is(button, a) {
+        width: 100%;
+    }
+}
+
+/* =========================
+   預約成功 RWD 小尺寸手機
+========================= */
+
+@media (max-width: 380px) {
+
+    .success-details {
+        padding: 12px;
+    }
+}

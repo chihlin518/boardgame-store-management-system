@@ -1,0 +1,298 @@
+/* =========================
+   會員頁面整體版面
+========================= */
+
+/* 讓頁尾保持在網頁底部 */
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 會員主要區域 */
+.member-main {
+    flex: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 64px 24px;
+}
+
+
+/* =========================
+   會員卡片
+========================= */
+
+.member-card {
+    width: 100%;
+    max-width: 480px;
+
+    padding: 40px;
+
+    background-color: var(--color-white);
+    border-radius: var(--radius-extra-large);
+
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+}
+
+
+/* =========================
+   會員圖示及標題
+========================= */
+
+.member-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 56px;
+    height: 56px;
+
+    margin-bottom: 20px;
+
+    background-color: var(--color-peach);
+    border-radius: var(--radius-medium);
+}
+
+.member-icon svg {
+    width: 30px;
+    height: 30px;
+}
+
+.member-heading {
+    margin-bottom: 28px;
+}
+
+.member-heading h1 {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.member-heading p {
+    font-size: 16px;
+    color: var(--color-muted);
+}
+
+
+/* =========================
+   會員表單
+========================= */
+
+.member-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* 表單中的主要按鈕 */
+.member-form .primary-btn {
+    width: 100%;
+    margin-top: 4px;
+}
+
+
+/* =========================
+   記住我及忘記密碼
+========================= */
+
+.member-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    font-size: 14px;
+}
+
+/* 勾選框與文字 */
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.checkbox-label input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--color-text);
+    cursor: pointer;
+}
+
+
+/* =========================
+   會員文字連結
+========================= */
+
+.member-link {
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.member-link:hover {
+    color: #A73522;
+}
+
+
+/* =========================
+   卡片底部提示
+========================= */
+
+.member-bottom {
+    margin-top: 28px;
+    padding-top: 24px;
+
+    border-top: 1px solid #E5E0D8;
+
+    font-size: 14px;
+    text-align: center;
+}
+
+
+/* =========================
+   RWD 手機版
+========================= */
+
+@media (max-width: 767px) {
+
+    .member-main {
+        padding: 32px 16px;
+    }
+
+    .member-card {
+        padding: 24px;
+        border-radius: var(--radius-large);
+    }
+
+    .member-heading h1 {
+        font-size: 28px;
+    }
+
+    .member-heading p {
+        font-size: 14px;
+    }
+
+    .member-form {
+        gap: 16px;
+    }
+
+    .member-icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .member-icon svg {
+        width: 26px;
+        height: 26px;
+    }
+}
+
+/* =========================
+   會員圖示配色
+========================= */
+
+.member-icon.icon-green {
+    background-color: var(--color-olive);
+    color: var(--color-text);
+}
+
+.member-icon.icon-blue {
+    background-color: var(--color-blue);
+}
+
+.member-icon.icon-red {
+    background-color: var(--color-gold);
+}
+
+
+/* =========================
+   服務條款勾選區
+========================= */
+
+.member-agreement {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.member-agreement input {
+    flex-shrink: 0;
+
+    width: 16px;
+    height: 16px;
+    margin-top: 3px;
+
+    accent-color: var(--color-text);
+    cursor: pointer;
+}
+
+/* =========================
+   會員提示訊息
+========================= */
+
+.member-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    margin-top: 24px;
+    padding: 16px;
+
+    background-color: #E3F2FC;
+    border-radius: var(--radius-medium);
+
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.member-notice svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+
+/* =========================
+   返回連結
+========================= */
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    text-decoration: none;
+}
+
+:is(#register-message, #login-message) {
+    font-size: 14px;
+    text-align: center;
+}
+
+:is(#register-message, #login-message):empty {
+    display: none;
+}
+
+:is(#register-message, #login-message).is-error {
+    color: #A73522;
+}
+
+#verify-email svg { margin-bottom: 10px; }
+#verify-email button { width: 100%; }
+
+.member-form button:disabled {
+    opacity: .65;
+    cursor: wait;
+}

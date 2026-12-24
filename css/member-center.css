@@ -1,0 +1,400 @@
+/* 會員中心與已登入的導覽列 */
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.account-main {
+    flex: 1;
+    padding-block: 40px 64px;
+}
+
+.account-heading {
+    background-color: var(--color-peach);
+}
+
+#count, .record-meta, .record-info dt, .account-menu small {
+    color: var(--color-muted);
+}
+
+.account-layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+}
+
+.account-card, dialog {
+    background: var(--color-white);
+    color: var(--color-text);
+    border-radius: var(--radius-large);
+    padding: 28px;
+    min-width: 0;
+}
+
+.account-aside {
+    position: sticky;
+    top: 24px;
+    padding: 20px;
+}
+
+.identity {
+    flex-direction: column;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #E5E0D8;
+    font-size: 20px;
+}
+
+.identity .avatar, .avatar-picker .avatar {
+    width: 80px;
+    font-size: 48px;
+}
+
+/* 紀錄列表與分類 */
+.account-main h2 {
+    font-size: 24px;
+}
+
+.record-heading, .record-meta, .record-info div, .record-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+#count, .record-meta {
+    font-size: 14px;
+}
+
+.role-switch, .status-filters, .avatar-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-block: 20px;
+}
+
+.role-switch {
+    border-bottom: 1px solid #E5E0D8;
+    gap: 24px;
+}
+
+:is(.role-switch, .status-filters, .avatar-picker) label {
+    position: relative;
+    cursor: pointer;
+}
+
+.account-main input[type="radio"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.role-switch span, .status-filters span {
+    display: block;
+    transition: background-color .2s, color .2s, border-color .2s;
+}
+
+.role-switch span {
+    padding: 0 4px 10px;
+    border-bottom: 3px solid transparent;
+}
+
+.role-switch input:checked + span {
+    font-weight: 700;
+    border-color: var(--color-peach);
+}
+
+.status-filters span {
+    padding: 8px 18px;
+    border: 1px solid #DEDAD2;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.status-filters label:hover span {
+    border-color: var(--color-text);
+}
+
+.status-filters input:checked + span {
+    background: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-white);
+}
+
+.account-main input:focus-visible + span {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 6px;
+}
+
+.records {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+}
+
+.record-meta {
+    flex-wrap: wrap;
+}
+
+.badge {
+    border-radius: 30px;
+    padding: 4px 12px;
+    white-space: nowrap;
+}
+
+.badge.green { background: var(--color-mint); color: var(--color-olive); }
+.badge.blue { background: #E3F2FC; color: #305675; }
+.badge.yellow { background: #FFF0DD; color: #834019; }
+.badge.gray { background: #F0ECE4; color: #555; }
+.badge.red { background: #FFE6DE; color: #A73522; }
+
+.record h3 {
+    font-size: 22px;
+    margin: 12px 0 20px;
+}
+
+.record-info {
+    display: grid;
+    gap: 16px;
+    font-weight: 500;
+    font-size: 15px;
+}
+
+.record-info dt {
+    flex-shrink: 0;
+}
+
+.record-info dd {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.record-info meter {
+    width: 90px;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+.record-actions {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    border-top: 1px solid #E5E0D8;
+    margin-top: 24px;
+    padding-top: 20px;
+}
+
+/* 會員資料 */
+.avatar-picker {
+    border: none;
+    gap: clamp(12px, 3vw, 28px);
+}
+
+.avatar-picker legend {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+.avatar-picker .avatar {
+    transition: box-shadow .2s, transform .2s;
+}
+
+.avatar-picker input:checked + .avatar {
+    box-shadow: 0 0 0 3px white, 0 0 0 5px var(--color-text);
+}
+
+.profile-fields {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.profile-fields .form-group:last-child {
+    grid-column: 1 / -1;
+}
+
+#profile-form input[readonly] {
+    color: var(--color-muted);
+    background: #F0ECE4;
+}
+
+#profile-form button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+#profile-message:not(:empty) {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: var(--radius-medium);
+    background: var(--color-mint);
+    color: var(--color-forest);
+    font-size: 14px;
+}
+
+#profile-message.is-error:not(:empty) {
+    background: #FFE6DE;
+    color: #A73522;
+}
+
+.profile-panel .record-actions button {
+    min-height: 52px;
+}
+
+/* 詳情視窗 */
+dialog {
+    position: fixed;
+    margin: auto;
+    width: min(540px, calc(100% - 32px));
+    max-height: 85dvh;
+    border: none;
+    overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+    background: rgba(51, 51, 51, .48);
+}
+
+body:has(dialog[open]) {
+    overflow: hidden;
+}
+
+dialog h2 {
+    margin: 0 36px 24px 0;
+}
+
+.close-dialog {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    width: 44px;
+    height: 44px;
+    font-size: 26px;
+    border-radius: 50%;
+}
+
+.close-dialog:hover {
+    background: var(--color-background);
+}
+
+dialog .form-group {
+    margin-bottom: 16px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    dialog[open], .record:not([hidden]) {
+        animation: account-enter .2s ease-out;
+    }
+
+    .avatar-picker label:hover .avatar {
+        transform: translateY(-4px);
+    }
+
+    dialog[open]::backdrop {
+        animation: account-fade .2s ease-out;
+    }
+}
+
+@keyframes account-enter {
+    from { opacity: 0; transform: translateY(-8px); }
+}
+
+@keyframes account-fade {
+    from { opacity: 0; }
+}
+
+@media (max-width: 1023px) {
+    .account-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+    }
+
+    .account-card, dialog {
+        padding: 24px;
+    }
+
+    .account-aside {
+        position: static;
+        padding: 8px;
+    }
+
+    .identity, .account-aside nav button:last-child {
+        display: none;
+    }
+
+    .account-aside nav {
+        display: flex;
+    }
+
+    .account-aside nav button {
+        text-align: center;
+        padding: 10px 2px;
+        font-size: clamp(12px, 3.6vw, 16px);
+    }
+}
+
+@media (max-width: 767px) {
+    .account-main {
+        padding-block: 24px 40px;
+    }
+
+    .record-info {
+        font-size: 14px;
+    }
+
+    .account-main h2, .record h3 {
+        font-size: 20px;
+    }
+
+    .record, .profile-panel, dialog {
+        padding: 20px;
+    }
+
+    .status-filters {
+        gap: 8px;
+    }
+
+    .status-filters span {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+
+    .record-meta, .badge {
+        font-size: 12px;
+    }
+
+    .profile-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .avatar-picker .avatar {
+        width: clamp(44px, 15vw, 68px);
+        font-size: clamp(28px, 9vw, 42px);
+    }
+
+    .record-actions button {
+        flex: 1;
+    }
+}
+
+@media (max-width: 380px) {
+    .record, .profile-panel, dialog {
+        padding: 16px;
+    }
+
+    .record-actions {
+        gap: 8px;
+    }
+
+    .record-actions button {
+        padding-inline: 8px;
+    }
+}

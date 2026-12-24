@@ -1,0 +1,424 @@
+/* 揪團共用版面 */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.group-main {
+    flex: 1;
+    padding-block: 40px 64px;
+}
+
+/* 發起揪團沿用預約頁標題樣式 */
+.page-heading {
+    margin-bottom: 32px;
+}
+
+.page-heading h1 {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.page-heading p {
+    font-size: 16px;
+    color: var(--color-muted);
+}
+
+.group-panel {
+    min-width: 0;
+    padding: 28px;
+    border-radius: var(--radius-large);
+    background: var(--color-white);
+}
+
+.group-confirm h1,
+.group-main h2 {
+    font-size: clamp(22px, 3vw, 30px);
+}
+
+.group-toolbar,
+.event-labels,
+.attendance,
+.group-facts div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+/* 活動總覽 */
+.group-main .catalog-toolbar {
+    margin: 20px 0 24px;
+}
+
+.group-data-note {
+    margin-bottom: 12px;
+    color: var(--color-muted);
+    font-size: 14px;
+}
+
+.group-list-status {
+    padding: 28px;
+    border-radius: var(--radius-large);
+    background: var(--color-white);
+    text-align: center;
+}
+
+.group-list-status[hidden] {
+    display: none;
+}
+
+.group-retry {
+    display: block;
+    margin: 12px auto 0;
+}
+
+.group-retry[hidden] {
+    display: none;
+}
+
+.events,
+.event-layout {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.event {
+    --card-shadow-color: #33333312;
+    display: flex;
+    flex-direction: column;
+    border-top: 8px solid var(--color-peach);
+}
+
+.event:nth-child(2) {
+    border-color: var(--color-gold);
+}
+
+.event:nth-child(3) {
+    border-color: var(--color-forest);
+}
+
+.event-labels {
+    font-size: 14px;
+    color: var(--color-muted);
+}
+
+.recruiting {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-forest);
+    background: var(--color-mint);
+}
+
+.state-full {
+    color: var(--color-text);
+    background: var(--color-gold);
+}
+
+.state-closed,
+.state-ended,
+.state-cancelled,
+.state-unknown {
+    color: var(--color-muted);
+    background: #EAE6DE;
+}
+
+.event .remaining {
+    color: var(--color-muted);
+    font-size: 14px;
+}
+
+.event h3,
+.recruiting + h2 {
+    margin: 16px 0 8px;
+    font-size: 24px;
+}
+
+.event p {
+    margin-bottom: 4px;
+}
+
+.attendance {
+    margin: auto 0 20px;
+    padding-top: 20px;
+    flex-wrap: wrap;
+}
+
+.seats {
+    display: flex;
+    gap: 5px;
+}
+
+.seats i {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #EAE6DE;
+}
+
+.seats .taken {
+    background: var(--color-olive);
+}
+
+/* 活動詳情與報名確認 */
+.group-main [hidden] {
+    display: none !important;
+}
+
+.group-feedback {
+    max-width: 720px;
+    margin: auto;
+    text-align: center;
+}
+
+.group-access {
+    text-align: center;
+}
+
+/* 主內容顯示後，載入進度只保留框內那一份。 */
+.group-access:has(+ .group-main:not([hidden])) { display: none !important; }
+.group-access[hidden] {
+    display: none;
+}
+
+.group-feedback a {
+    margin-top: 20px;
+}
+
+.group-back-link {
+    margin-top: 24px;
+}
+
+.event-layout {
+    grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr);
+    align-items: start;
+}
+
+.group-facts {
+    font-size: 15px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #E5E0D8;
+}
+
+.group-facts div + div {
+    margin-top: 16px;
+}
+
+.group-facts dt {
+    font-weight: 500;
+    flex-shrink: 0;
+    color: var(--color-muted);
+}
+
+.group-facts dd {
+    text-align: right;
+    font-weight: 500;
+}
+
+.join-panel {
+    display: grid;
+    gap: 16px;
+}
+
+.join-panel strong {
+    font-size: 36px;
+}
+
+.join-panel .seats i {
+    flex: 1;
+    height: 10px;
+    border-radius: 8px;
+}
+
+.group-confirm,
+.group-done {
+    max-width: 720px;
+    margin: auto;
+}
+
+.group-confirm button,
+.group-done > :is(button, a) {
+    width: 100%;
+    margin-top: 32px;
+}
+
+.group-confirm .group-data-note {
+    margin-top: 12px;
+}
+
+.group-confirm-notice {
+    margin-top: 24px;
+    color: var(--color-muted);
+}
+
+.group-confirm-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+}
+
+.group-confirm-actions > :is(a, button) {
+    flex: 1;
+    margin: 0;
+}
+
+.group-main button:disabled {
+    cursor: not-allowed;
+    opacity: .65;
+}
+
+/* 發起揪團 */
+.event-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: center;
+}
+
+.event-form .form-group:first-child,
+.event-form .form-group:last-of-type {
+    grid-column: 1 / -1;
+}
+
+.event-form textarea {
+    resize: vertical;
+}
+
+.event-form p {
+    color: var(--color-muted);
+    font-size: 14px;
+}
+
+.event-form button {
+    justify-self: end;
+}
+
+.event-form output {
+    display: block;
+    min-height: 44px;
+    padding: 12px 14px;
+    border: 1px solid #DEDAD2;
+    border-radius: 8px;
+    background: var(--color-background);
+}
+
+.event-form .group-create-choice,
+.event-form .group-create-message {
+    grid-column: 1 / -1;
+}
+
+.group-create-choice label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.group-create-choice input {
+    width: auto;
+    min-height: auto;
+    padding: 0;
+    accent-color: var(--color-forest);
+}
+
+.event-form .group-create-message {
+    margin: 0;
+}
+
+.group-create-message:empty {
+    display: none;
+}
+
+.event-form :user-invalid {
+    border-color: #b73535;
+    box-shadow: 0 0 0 1px #b73535;
+}
+
+/* 報名完成 */
+.group-panel.group-done {
+    padding: var(--success-padding);
+    text-align: center;
+    border-radius: var(--success-radius);
+    box-shadow: 0 8px 30px #0000000D;
+}
+
+.group-done p {
+    color: var(--color-muted);
+}
+
+.group-success-facts {
+    text-align: left;
+}
+
+.group-success-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+}
+
+.group-success-actions > a {
+    flex: 1;
+    margin: 0;
+}
+
+@media (max-width: 1023px) {
+    .events {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .group-panel {
+        padding: 24px;
+    }
+}
+
+@media (max-width: 767px) {
+    .group-success-actions {
+        flex-direction: column;
+    }
+    .page-heading {
+        margin-bottom: 24px;
+    }
+
+    .page-heading p {
+        font-size: 14px;
+    }
+
+    .group-main {
+        padding-block: 24px 40px;
+    }
+
+    .group-panel {
+        padding: 20px;
+    }
+
+    .events,
+    .event-layout,
+    .event-form {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .event-form button {
+        width: 100%;
+    }
+
+    .group-facts {
+        font-size: 14px;
+    }
+
+    .group-confirm-actions {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 380px) {
+    .group-panel {
+        padding: 16px;
+    }
+}
