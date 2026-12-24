@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>進銷存管理 - 桌遊店管理員後台</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="navbar" id="app-navbar"></header>
+
+  <main class="main-container">
+    <div class="module-topbar">
+      <div class="module-title-group">
+        <a class="btn btn-outline btn-sm" href="index.html">← 返回首頁</a>
+        <h2>進銷存管理</h2>
+      </div>
+    </div>
+
+    <div class="status-banner" style="border-left: 4px solid var(--danger);">
+      <div class="kpi-box">
+        <span class="kpi-label" style="color:var(--danger);">• 低庫存提醒：</span>
+        <span id="low-stock-alert-text" style="font-weight:700; color:var(--danger);">載入中...</span>
+      </div>
+    </div>
+
+    <div class="kpi-cards">
+      <div class="kpi-card"><div class="k-label">今日營收</div><div class="k-value" id="kpi-today">—</div><div class="k-sub" id="kpi-today-sub"></div></div>
+      <div class="kpi-card"><div class="k-label">本月營收</div><div class="k-value" id="kpi-month">—</div><div class="k-sub" id="kpi-month-sub"></div></div>
+      <div class="kpi-card"><div class="k-label">本月進貨支出</div><div class="k-value" id="kpi-purchase">—</div><div class="k-sub" id="kpi-purchase-sub"></div></div>
+      <div class="kpi-card"><div class="k-label">本月商品毛利</div><div class="k-value" id="kpi-gross">—</div><div class="k-sub">商品營收 − 售出成本</div></div>
+      <div class="kpi-card"><div class="k-label">庫存成本價值</div><div class="k-value" id="kpi-stock-value">—</div><div class="k-sub" id="kpi-asset-sub"></div></div>
+    </div>
+
+    <div class="tab-bar">
+      <button type="button" class="tab-btn active" data-tab="stock">商品庫存（販售）</button>
+      <button type="button" class="tab-btn" data-tab="asset">店內資產桌遊（租借）</button>
+      <button type="button" class="tab-btn" data-tab="revenue">營收與進銷紀錄</button>
+    </div>
+
+    <!-- ============ 分頁 1：商品庫存 ============ -->
+    <section class="tab-pane active" id="pane-stock">
+      <div class="wireframe-split">
+        <div class="panel-box">
+          <h3>商品一覽</h3>
+          <ul class="item-list" id="product-list-ul"></ul>
+        </div>
+        <div class="panel-box">
+          <div class="sub-section">
+            <h4>庫存查詢</h4>
+            <div class="search-row">
+              <input type="text" id="inventory-search-input" class="form-control" placeholder="輸入商品名稱查詢庫存..." oninput="renderProducts()" />
+              <button class="btn btn-primary" onclick="renderProducts()">查詢</button>
+            </div>
+            <div id="inventory-search-result" class="muted" style="margin-top:6px;">即時篩選左側清單，或點擊左側項目檢視詳細資料。</div>
+          </div>
+
+          <div class="sub-section">
+            <h4>進貨 / 售出 / 報廢 / 盤點登錄</h4>
+            <form id="stock-log-form">
+              <div class="form-grid-3">
+                <div>
+                  <label class="field-label">異動類型</label>
+                  <select id="tx-type" class="form-control">
+                    <option value="in">進貨 (+)</option>
+                    <option value="sell">售出 (−，計入營收)</option>
+                    <option value="scrap">報廢 (−，列損失)</option>
+                    <option value="adjust">盤點調整 (±)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">商品</label>
+                  <select id="tx-product-select" class="form-control"></select>
+                </div>
+                <div>
+                  <label class="field-label" id="tx-qty-label">數量</label>
+                  <input type="number" id="tx-qty" class="form-control" value="1" required />
+                </div>
+              </div>
+              <div class="form-grid-3" style="margin-top:10px;">
+                <div id="fld-cost">
+                  <label class="field-label">進貨單價（成本）*</label>
+                  <input type="number" id="tx-unit-cost" class="form-control" min="0" step="0.01" />
+                </div>
+                <div id="fld-supplier">
+                  <label class="field-label">供應商</label>
+                  <input type="text" id="tx-supplier" class="form-control" maxlength="60" />
+                </div>
+                <div id="fld-price" style="display:none;">
+                  <label class="field-label">實際售價（預設為定價）</label>
+                  <input type="number" id="tx-unit-price" class="form-control" min="0" step="1" />
+                </div>
+                <div id="fld-payment" style="display:none;">
+                  <label class="field-label">付款方式</label>
+                  <select id="tx-payment" class="form-control"><option value="cash">現金</option><option value="transfer">轉帳</option></select>
+                </div>
+                <div>
+                  <label class="field-label">備註</label>
+                  <input type="text" id="tx-note" class="form-control" maxlength="120" placeholder="例如：破損、盤點差異原因" />
+                </div>
+              </div>
+              <div class="hint-box" id="tx-preview">請選擇異動類型與商品。</div>
+              <div style="text-align:right; margin-top:10px;">
+                <button type="submit" class="btn btn-primary">確認登錄</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="sub-section">
+            <h4>近期庫存異動紀錄</h4>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>時間</th><th>類型</th><th>商品</th><th class="num">數量</th><th class="num">單價</th><th class="num">金額</th><th class="num">異動後庫存</th><th>備註</th></tr></thead>
+                <tbody id="tx-history-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 分頁 2：店內資產桌遊 ============ -->
+    <section class="tab-pane" id="pane-asset">
+      <div class="panel-box" style="margin-bottom:20px;">
+        <h3>館藏盤點（店內資產，與販售庫存分開計算）</h3>
+        <div class="table-wrap" style="max-height:360px;">
+          <table>
+            <thead><tr><th>桌遊</th><th>類型</th><th class="num">館藏總數</th><th class="num">可出借</th><th class="num">出借中（店內/店外）</th><th class="num">維修中</th><th class="num">租金</th><th class="num">購入成本合計</th></tr></thead>
+            <tbody id="asset-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="wireframe-split">
+        <div class="panel-box">
+          <h3>館藏異動登錄</h3>
+          <form id="asset-form">
+            <div class="form-group">
+              <label class="field-label">動作</label>
+              <select id="asset-action" class="form-control">
+                <option value="add">新增館藏（新購入）</option>
+                <option value="maintenance">送修 / 暫停出借</option>
+                <option value="restore">修復上架</option>
+                <option value="retire">除役（遺失 / 報廢）</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="field-label">桌遊</label>
+              <select id="asset-game" class="form-control"></select>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group"><label class="field-label">數量（套）</label><input type="number" id="asset-qty" class="form-control" min="1" max="100" value="1" required /></div>
+              <div class="form-group" id="asset-cost-wrap"><label class="field-label">每套購入成本</label><input type="number" id="asset-cost" class="form-control" min="0" step="1" /></div>
+            </div>
+            <div class="form-group"><label class="field-label">備註</label><input type="text" id="asset-note" class="form-control" maxlength="120" placeholder="例如：缺少一張卡牌" /></div>
+            <div class="hint-box">出借中的館藏不能送修或除役，請先到「媒合 &amp; 預約」歸還。除役的館藏會保留歷史紀錄，不會再排給客人。</div>
+            <div style="text-align:right; margin-top:10px;"><button type="submit" class="btn btn-primary">確認登錄</button></div>
+          </form>
+        </div>
+        <div class="panel-box">
+          <h3>館藏異動紀錄</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>時間</th><th>動作</th><th>桌遊</th><th class="num">套數</th><th class="num">單套成本</th><th>備註</th></tr></thead>
+              <tbody id="asset-log-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 分頁 3：營收 ============ -->
+    <section class="tab-pane" id="pane-revenue">
+      <div class="panel-box">
+        <h3>近 14 日營收</h3>
+        <div class="legend-inline">
+          <span><i style="background:#2563eb"></i>場地（現場入座結帳）</span>
+          <span><i style="background:#10b981"></i>商城訂單</span>
+          <span><i style="background:#f59e0b"></i>門市售出</span>
+        </div>
+        <div class="bars" id="rev-bars"></div>
+        <div class="bar-labels" id="rev-bar-labels"></div>
+        <div class="table-wrap" style="margin-top:16px;">
+          <table>
+            <thead><tr><th>日期</th><th class="num">場地</th><th class="num">商城</th><th class="num">門市售出</th><th class="num">營收合計</th><th class="num">進貨支出</th><th class="num">報廢損失</th><th class="num">結帳桌數</th></tr></thead>
+            <tbody id="rev-tbody"></tbody>
+          </table>
+        </div>
+        <div class="hint-box">營收＝已完成/處理中的訂單（不含已取消、待付款）的商品金額（不含運費）＋ 現場入座結帳金額。毛利 ＝ 商品營收 − 售出商品的成本（以進貨加權平均成本計）。</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="assets/supabase-config.js"></script>
+  <script src="assets/api.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+    requireAuth();
+    renderNavbar('inventory');
+
+    let inv = { products: [], assets: [], logs: [], asset_logs: [], daily: [], summary: {} };
+
+    // ---------- 分頁 ----------
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `pane-${btn.dataset.tab}`));
+    }));
+
+    async function loadInventoryPage() {
+      try {
+        inv = await apiRequest('api/inventory');
+        renderKpis(); renderProducts(); renderLogs(); renderAssets(); renderAssetLogs(); renderRevenue(); updateTxForm();
+      } catch (err) { alert(err.message); }
+    }
+
+    function renderKpis() {
+      const s = inv.summary || {};
+      const today = Number(s.today_product) + Number(s.today_venue);
+      const month = Number(s.month_product) + Number(s.month_venue);
+      document.getElementById('kpi-today').textContent = money(today);
+      document.getElementById('kpi-today-sub').textContent = `商品 ${money(s.today_product)} / 場地 ${money(s.today_venue)}`;
+      document.getElementById('kpi-month').textContent = money(month);
+      document.getElementById('kpi-month-sub').textContent = `商品 ${money(s.month_product)} / 場地 ${money(s.month_venue)}`;
+      document.getElementById('kpi-purchase').textContent = money(s.month_purchase);
+      document.getElementById('kpi-purchase-sub').textContent = `本月報廢損失 ${money(s.month_scrap)}`;
+      document.getElementById('kpi-gross').textContent = money(Number(s.month_product) - Number(s.month_cogs));
+      document.getElementById('kpi-stock-value').textContent = money(s.stock_value);
+      const assetValue = (inv.assets || []).reduce((n, a) => n + Number(a.asset_value || 0), 0);
+      document.getElementById('kpi-asset-sub').textContent = `店內資產購入成本 ${money(assetValue)}`;
+    }
+
+    // ---------- 商品庫存 ----------
+    function renderProducts() {
+      const kw = document.getElementById('inventory-search-input').value.trim().toLowerCase();
+      const ul = document.getElementById('product-list-ul');
+      const sel = document.getElementById('tx-product-select');
+      const prev = sel.value;
+      sel.innerHTML = inv.products.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+      if (prev) sel.value = prev;
+
+      ul.innerHTML = inv.products
+        .filter(p => !kw || p.name.toLowerCase().includes(kw))
+        .map(p => `<li data-id="${esc(p.id)}"><span><strong>${esc(p.name)}</strong><br/><span class="muted">${esc(p.category || '未分類')}・${money(p.price)}</span></span>
+          <span class="badge ${p.is_low ? 'badge-danger' : 'badge-success'}">庫存：${p.stock}</span></li>`).join('')
+        || '<li style="justify-content:center; color:var(--text-muted);">沒有符合的商品</li>';
+
+      const low = inv.products.filter(p => p.is_low).map(p => `${p.name} (剩 ${p.stock}，門檻 ${p.threshold})`);
+      document.getElementById('low-stock-alert-text').textContent = low.length ? low.join('、') : '目前所有商品庫存充足！';
+    }
+    document.getElementById('product-list-ul').addEventListener('click', (e) => {
+      const li = e.target.closest('li[data-id]'); if (!li) return;
+      const p = inv.products.find(x => x.id === li.dataset.id); if (!p) return;
+      document.getElementById('tx-product-select').value = p.id;
+      updateTxForm();
+      document.getElementById('inventory-search-result').innerHTML =
+        `<strong>[${esc(p.id)}] ${esc(p.name)}</strong> — 庫存 <strong>${p.stock} 件</strong>｜定價 ${money(p.price)}｜平均成本 ${money(p.cost)}｜低庫存門檻 ${p.threshold}`;
+    });
+    function formatTxSource(tx) {
+      if (tx.channel === 'store' || tx.delivery_method === 'store' || String(tx.note || '').startsWith('門市售出')) {
+        return '門市售出';
+      }
+      return '商城訂單';
+    }
+    function renderLogs() {
+      const tbody = document.getElementById('tx-history-tbody');
+      if (!inv.logs.length) { tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">尚無庫存異動紀錄</td></tr>`; return; }
+      const badge = { in: '<span class="badge badge-success">進貨</span>', sell: '<span class="badge badge-warning">售出</span>', scrap: '<span class="badge badge-danger">報廢</span>', adjust: '<span class="badge badge-info">盤點</span>' };
+      tbody.innerHTML = inv.logs.map(l => {
+        const q = Number(l.quantity_change);
+        const unit = l.reason === 'in' ? l.unit_cost : (l.reason === 'sell' ? l.unit_price : null);
+        return `<tr>
+          <td>${esc(l.created_at)}</td>
+          <td>${badge[l.reason] || esc(l.reason)}${l.channel ? ` <span class="chip">${esc(l.channel)}</span>` : ''}</td>
+          <td>${esc(l.product_name)}</td>
+          <td class="num">${q > 0 ? '+' : ''}${q}</td>
+          <td class="num">${unit == null ? '—' : money(unit)}</td>
+          <td class="num">${l.amount == null ? '—' : money(l.amount)}</td>
+          <td class="num"><strong>${l.stock_after ?? '—'}</strong></td>
+          <td>${esc([l.supplier, l.note].filter(Boolean).join('・'))}</td></tr>`;
+      }).join('');
+    }
+
+    // 登錄表單：依異動類型切換欄位
+    function updateTxForm() {
+      const type = document.getElementById('tx-type').value;
+      const p = inv.products.find(x => x.id === document.getElementById('tx-product-select').value);
+      const show = (id, on) => document.getElementById(id).style.display = on ? '' : 'none';
+      show('fld-cost', type === 'in'); show('fld-supplier', type === 'in');
+      show('fld-price', type === 'sell'); show('fld-payment', type === 'sell');
+      const qty = document.getElementById('tx-qty');
+      document.getElementById('tx-qty-label').textContent = type === 'adjust' ? '盤點增減數量（可為負）' : '數量';
+      if (type !== 'adjust' && Number(qty.value) < 1) qty.value = 1;
+      qty.min = type === 'adjust' ? '' : '1';
+      if (p && type === 'sell' && !document.getElementById('tx-unit-price').value) document.getElementById('tx-unit-price').placeholder = String(p.price);
+      if (p && type === 'in' && !document.getElementById('tx-unit-cost').value) document.getElementById('tx-unit-cost').placeholder = p.cost ? String(p.cost) : '';
+      updateTxPreview();
+    }
+    function updateTxPreview() {
+      const type = document.getElementById('tx-type').value;
+      const p = inv.products.find(x => x.id === document.getElementById('tx-product-select').value);
+      const q = Number(document.getElementById('tx-qty').value) || 0;
+      const box = document.getElementById('tx-preview');
+      if (!p) { box.textContent = '請先選擇商品。'; return; }
+      let text = `《${p.name}》目前庫存 ${p.stock} 件。`;
+      if (type === 'in') {
+        const c = Number(document.getElementById('tx-unit-cost').value);
+        text += ` 進貨 ${q} 件 → 庫存 ${p.stock + q}${c ? `；進貨金額 ${money(c * q)}` : ''}。`;
+      } else if (type === 'sell') {
+        const pr = document.getElementById('tx-unit-price').value === '' ? p.price : Number(document.getElementById('tx-unit-price').value);
+        text += ` 售出 ${q} 件 → 庫存 ${p.stock - q}；營收 ${money(pr * q)}（成本約 ${money(p.cost * q)}）。`;
+      } else if (type === 'scrap') {
+        text += ` 報廢 ${q} 件 → 庫存 ${p.stock - q}；損失約 ${money(p.cost * q)}。`;
+      } else { text += ` 調整後庫存 ${p.stock + q}。`; }
+      box.textContent = text;
+    }
+    ['tx-type', 'tx-product-select', 'tx-qty', 'tx-unit-cost', 'tx-unit-price'].forEach(id => {
+      document.getElementById(id).addEventListener(id === 'tx-type' || id === 'tx-product-select' ? 'change' : 'input', updateTxForm);
+    });
+
+    document.getElementById('stock-log-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const type = document.getElementById('tx-type').value;
+      const qty = Number(document.getElementById('tx-qty').value);
+      if (!qty) return alert('請輸入數量');
+      if (type === 'in' && document.getElementById('tx-unit-cost').value === '') return alert('進貨請輸入單價（成本）');
+      const p = inv.products.find(x => x.id === document.getElementById('tx-product-select').value);
+      if (type !== 'in' && p && !confirm(`確定登錄「${{ sell: '售出', scrap: '報廢', adjust: '盤點調整' }[type]}」${qty} 件《${p.name}》？`)) return;
+      try {
+        await apiRequest('api/inventory', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: type, product_id: document.getElementById('tx-product-select').value, qty,
+            unit_cost: document.getElementById('tx-unit-cost').value,
+            unit_price: document.getElementById('tx-unit-price').value,
+            supplier: document.getElementById('tx-supplier').value.trim(),
+            note: document.getElementById('tx-note').value.trim(),
+            payment: document.getElementById('tx-payment').value
+          })
+        });
+        ['tx-unit-cost', 'tx-unit-price', 'tx-supplier', 'tx-note'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('tx-qty').value = 1;
+        await loadInventoryPage();
+      } catch (err) { alert(err.message); }
+    });
+
+    // ---------- 店內資產 ----------
+    function renderAssets() {
+      document.getElementById('asset-tbody').innerHTML = inv.assets.map(a => `
+        <tr>
+          <td><strong>${esc(a.name)}</strong></td><td>${esc(a.category)}</td>
+          <td class="num"><strong>${a.total}</strong></td>
+          <td class="num"><span class="badge ${a.available > 0 ? 'badge-success' : 'badge-danger'}">${a.available}</span></td>
+          <td class="num">${a.borrowed}（${a.in_store}/${a.out_store}）</td>
+          <td class="num">${a.maintenance}</td>
+          <td class="num">${money(a.rental_fee)}</td>
+          <td class="num">${money(a.asset_value)}</td>
+        </tr>`).join('') || `<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">尚無館藏資料</td></tr>`;
+      const sel = document.getElementById('asset-game'), prev = sel.value;
+      sel.innerHTML = inv.assets.map(a => `<option value="${esc(a.id)}">${esc(a.name)}（館藏 ${a.total}）</option>`).join('');
+      if (prev) sel.value = prev;
+    }
+    function renderAssetLogs() {
+      const label = { add: '新增館藏', maintenance: '送修', restore: '修復上架', retire: '除役' };
+      document.getElementById('asset-log-tbody').innerHTML = inv.asset_logs.map(l => `
+        <tr><td>${esc(l.created_at)}</td><td><span class="chip">${esc(label[l.action] || l.action)}</span></td><td>${esc(l.game_name)}</td>
+        <td class="num">${l.quantity}</td><td class="num">${l.unit_cost == null ? '—' : money(l.unit_cost)}</td><td>${esc(l.note)}</td></tr>`).join('')
+        || `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">尚無館藏異動紀錄</td></tr>`;
+    }
+    document.getElementById('asset-action').addEventListener('change', (e) => {
+      document.getElementById('asset-cost-wrap').style.display = e.target.value === 'add' ? '' : 'none';
+    });
+    document.getElementById('asset-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const action = document.getElementById('asset-action').value;
+      const name = inv.assets.find(a => a.id === document.getElementById('asset-game').value)?.name || '';
+      if (action === 'retire' && !confirm(`確定要將《${name}》除役嗎？除役後不會再排給客人。`)) return;
+      try {
+        const res = await apiRequest('api/inventory?action=asset', {
+          method: 'POST',
+          body: JSON.stringify({
+            action, game_id: document.getElementById('asset-game').value,
+            qty: Number(document.getElementById('asset-qty').value),
+            unit_cost: document.getElementById('asset-cost').value,
+            note: document.getElementById('asset-note').value.trim()
+          })
+        });
+        document.getElementById('asset-note').value = '';
+        await loadInventoryPage();
+      } catch (err) { alert(err.message); }
+    });
+
+    // ---------- 營收 ----------
+    function renderRevenue() {
+      const days = inv.daily || [];
+      const totals = days.map(d => Number(d.venue) + Number(d.product_online) + Number(d.product_store));
+      const max = Math.max(1, ...totals);
+      document.getElementById('rev-bars').innerHTML = days.map((d, i) => {
+        const seg = (v, cls) => `<div class="bar-seg ${cls}" style="height:${(Number(v) / max * 150).toFixed(1)}px"></div>`;
+        return `<div class="bar-col" title="${esc(d.date)}：${money(totals[i])}">
+          <div class="bar-stack">${seg(d.venue, 'venue')}${seg(d.product_online, 'online')}${seg(d.product_store, 'store')}</div></div>`;
+      }).join('');
+      document.getElementById('rev-bar-labels').innerHTML = days.map(d => `<span>${esc(d.date.slice(5))}</span>`).join('');
+      document.getElementById('rev-tbody').innerHTML = days.slice().reverse().map(d => {
+        const sum = Number(d.venue) + Number(d.product_online) + Number(d.product_store);
+        return `<tr><td>${esc(d.date)}</td><td class="num">${money(d.venue)}</td><td class="num">${money(d.product_online)}</td><td class="num">${money(d.product_store)}</td>
+          <td class="num"><strong>${money(sum)}</strong></td><td class="num">${money(d.purchase)}</td><td class="num">${money(d.scrap_loss)}</td><td class="num">${d.sessions}</td></tr>`;
+      }).join('');
+    }
+
+    loadInventoryPage();
+  </script>
+</body>
+</html>

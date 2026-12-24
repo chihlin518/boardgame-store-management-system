@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>營運報表｜PLAY! 桌遊</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./assets/analytics/reports.css">
+    <link rel="stylesheet" href="./assets/analytics/comparison.css">
+    <script src="./assets/vendor/chart.umd.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer></script>
+    <script src="./assets/supabase-config.js" defer></script>
+    <script src="./assets/api.js" defer></script>
+    <script src="./assets/common.js" defer></script>
+    <script type="module" src="./assets/analytics/main.js"></script>
+    
+</head>
+<body>
+<header><div class="wrap"><div class="logo"><svg viewBox="0 0 32 32" fill="#c7e3ac"><rect width="32" height="32" rx="8"/><path stroke="#1e293b" stroke-width="5" stroke-linecap="round" d="M8 8h0M24 8h0M16 16h0M8 24h0M24 24h0"/></svg><strong>PLAY!</strong> 桌遊店管理員後台</div><span class="demo"><a href="./index.html" style="color:inherit">← 返回後台</a>　<button id="logout" type="button">登出</button></span></div></header>
+
+<div class="layout">
+    <aside>
+        <label for="lookup">資料查詢 <button id="erase">清除</button></label>
+        <select id="scope" aria-label="查詢範圍">
+            <option value="all">全部資料</option><option value="members">會員資料</option>
+            <option value="reservations">桌位預約</option><option value="rentals">桌遊租借</option>
+            <option value="activities">活動媒合</option><option value="products">商品庫存</option>
+            <option value="sales">全店交易</option>
+        </select>
+        <form id="find" role="search" autocomplete="off">
+            <input id="lookup" type="search" placeholder="姓名、編號或關鍵字" maxlength="200" required>
+            <button>查詢</button>
+        </form>
+        <p class="hint">空格可組合條件。會員與商品不限日期，其餘依已套用期間。電話、Email 須完整輸入。</p>
+        <p id="hitCount" role="status"></p><div id="hits"></div><div id="pager"></div>
+        <section>
+            <h3 class="navhead">報表一覽</h3>
+            <nav aria-label="分析類別">
+                <button data-report="overview" aria-pressed="true">01　營運總覽</button>
+                <button data-report="reservations" aria-pressed="false">02　桌位預約</button>
+                <button data-report="rentals" aria-pressed="false">03　桌遊租借</button>
+                <button data-report="activities" aria-pressed="false">04　活動媒合</button>
+                <button data-report="sales" aria-pressed="false">05　全店交易及庫存</button>
+            </nav>
+        </section>
+        <section id="shortcuts"><h3>本頁趨勢指標</h3><div id="quick"></div></section>
+    </aside>
+    <main>
+        <div class="switches">
+            <button aria-pressed="true">全店統計</button>
+            <button id="personal" aria-pressed="false">單一會員分析</button>
+            <button id="compareMode" aria-pressed="false">多會員比較</button>
+        </div>
+        <div class="row heading">
+            <div><h1>營運報表</h1><p id="period"></p></div>
+            <div class="tools">
+                <select id="days" aria-label="日期區間">
+                    <option value="7">最近 7 天</option>
+                    <option value="14" selected>最近 14 天</option>
+                    <option value="30">最近 30 天</option>
+                    <option value="90">最近 90 天</option>
+                    <option value="custom">自訂日期</option>
+                </select>
+                <button id="export" type="button" disabled aria-describedby="exportStatus">↓ 匯出 CSV</button>
+            </div>
+        </div>
+        <p id="exportStatus" role="status" aria-live="polite"></p>
+        <form id="custom" hidden novalidate>
+            <label>開始日期<input id="from" type="date" required></label>
+            <label>結束日期<input id="to" type="date" required></label>
+            <button>套用日期</button>
+            <p role="alert" id="dateError"></p>
+        </form>
+        <article id="record" hidden></article>
+        <div id="reportScope" hidden></div>
+        <article id="selection" hidden>
+            <div class="selectionTop">
+                <h2>比較清單 <span id="selectedCount"></span></h2>
+                <div id="selectedMembers"></div>
+                <button id="emptySelection">清空比較</button>
+                <button id="startComparison">前往比較</button>
+            </div>
+            <p id="selectionHint" role="status"></p>
+        </article>
+        <div id="compareTabs" hidden></div>
+        <article id="profile" hidden></article>
+        <div id="tabs" hidden></div>
+        <div id="notice" role="status" hidden><span></span><button id="retry" hidden>重試</button></div>
+        <div id="comparisonView" hidden></div>
+        <div id="shopView" hidden>
+            <section class="cards" aria-label="營運指標"></section>
+            <section id="quality" role="status" hidden>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Zm0 6v5m0 3v.2"/></svg>
+                <div><h2 id="qualityTitle"></h2><div id="qualityText"></div></div>
+            </section>
+            <section class="brief" aria-labelledby="briefHeading">
+                <h2 id="briefHeading"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v16h18M6 14l5-5 4 3 6-7m-6 0h6v6"/></svg>營運摘要</h2>
+                <p id="briefText"></p>
+            </section>
+            <article id="history" hidden></article>
+            <section class="grid">
+                <article>
+                    <div class="row"><h2>每日趨勢</h2><select id="measure" aria-label="趨勢指標"></select></div>
+                    <div class="plot"><canvas id="line" role="img" aria-label="每日趨勢，詳細數字見每日明細"></canvas><p id="emptyLine" hidden></p></div>
+                    <p id="summary"></p>
+                </article>
+                <article>
+                    <h2 id="ringTitle"></h2>
+                    <div class="ring">
+                        <canvas id="pie" aria-hidden="true"></canvas>
+                        <div class="center"><b id="total"></b><small id="unit"></small></div>
+                    </div>
+                    <div class="legend"></div>
+                </article>
+            </section>
+            <article id="ranking" hidden>
+                <h2 id="rankTitle"></h2>
+                <div class="plot"><canvas id="bars" aria-hidden="true"></canvas></div>
+                <p id="rankText"></p>
+            </article>
+            <article id="inventory" hidden>
+                <div class="row"><h2>商品庫存提醒</h2><small>目前快照</small></div>
+                <p>不受上方歷史日期篩選影響。缺貨優先，另列庫存或門檻異常的商品。</p>
+                <div id="stockCounts" aria-label="目前庫存提醒分類"></div>
+                <table aria-label="目前商品庫存提醒">
+                    <thead><tr><th>商品名稱</th><th>目前庫存</th><th>低庫存門檻</th><th>庫存狀態</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+                <p id="stockEmpty" hidden>目前沒有缺貨、低庫存或異常商品。</p>
+            </article>
+            <article>
+                <h2 id="definitionTitle"></h2>
+                <p id="definition"></p>
+                <p id="statuses"></p><p id="warnings"></p>
+                <details><summary>查看每日明細</summary>
+                    <div id="rows"><table aria-label="每日統計">
+                        <thead><tr></tr></thead>
+                        <tbody></tbody>
+                    </table></div>
+                </details>
+            </article>
+        </div>
+    </main>
+</div>
+</body>
+</html>
